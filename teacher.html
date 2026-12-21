@@ -1380,7 +1380,7 @@ body.hide-pass-timers .active-card .timer{visibility:hidden!important}
 </style>
 
 </head>
-<body><div style="background:#29364f;color:white;padding:9px 18px;font:700 13px Arial"><a style="color:white" href="index.html">Learning Edition · Home</a> &nbsp; | &nbsp; Fictional practice data · Foundation preview</div>
+<body><div style="background:#29364f;color:white;padding:9px 18px;font:700 13px Arial"><a style="color:white" href="index.html">Learning Edition · Home</a> &nbsp; | &nbsp; Fictional practice data · Version 0.3</div>
 <div class="app-toolbar"><span class="app-brand"><span class="app-brand-dot"></span>SCHOOL PASS MANAGER</span><div class="app-toolbar-actions"><div class="teacher-tools-wrap" id="teacherToolsWrap"><button type="button" class="teacher-tools-trigger" id="teacherToolsTrigger" onclick="toggleTeacherTools()" aria-haspopup="true" aria-expanded="false" aria-controls="teacherToolsMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Tools</span><span class="tools-chevron" aria-hidden="true">⌄</span></button><div id="teacherToolsMenu" class="teacher-tools-menu" hidden><div class="tools-menu-heading">TEACHER TOOLS</div><button type="button" class="tools-menu-item" onclick="launchTeacherTool('activity')"><span class="tools-menu-icon" aria-hidden="true">↶</span><span><strong>Today’s Activity</strong><small>Review or correct passes</small></span><span class="tools-arrow" aria-hidden="true">›</span></button><button type="button" class="tools-menu-item" onclick="launchTeacherTool('restrictions')"><span class="tools-menu-icon" aria-hidden="true">♧</span><span><strong>Restricted Groups</strong><small>Schoolwide restrictions</small></span><span class="tools-arrow" aria-hidden="true">›</span></button></div></div><nav class="teacher-view-switch" id="teacherViewSwitch" aria-label="Dashboard view" hidden><span class="active" aria-current="page">Teacher</span><a href="admin.html" target="_top">Admin</a></nav><button type="button" class="personal-gear" id="teacherPrefsButton" onclick="openTeacherPrefs()" aria-label="My preferences" title="My preferences"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c0-4.3 2.4-6.5 6.5-6.5s6.5 2.2 6.5 6.5"/></svg></button></div></div><div class="shell">
   <header class="header">
     <section class="class-panel">
@@ -1479,13 +1479,13 @@ body.hide-pass-timers .active-card .timer{visibility:hidden!important}
   </div>
 </div>
 
-<script src="simulation.js" data-role="teacher"></script><script>
+<script src="demo-data.js"></script><script src="simulation.js" data-role="teacher"></script><script>
 const $=id=>document.getElementById(id);
 let state=null,selectedClass='',mutating=false,refreshing=false,loading=false,mutationVersion=0,lastLiveSignature='';
 function openMyReports(){if(simulation){notice('Simulation reports are not saved. Test pass history stays in this browser until reset or exit.');return;}document.getElementById('homeroomSettingsPanel').hidden=true;const p=document.getElementById('myReportsPanel');p.hidden=false;p.scrollTop=0;google.script.run.withSuccessHandler(a=>reportMount(document.getElementById('myReportsContent'),a)).withFailureHandler(e=>notice(e.message||String(e),true)).getHomeroomAccess()}
 let homeroomAccess=null;
 // Declare simulation state before startup calls reference it.
-let simulation=null, originalState=null, originalHomeroomAccess=null;
+const simulation=null;
 function updateHomeroomGear(){
  const classes=homeroomAccess&&Array.isArray(homeroomAccess.classes)?homeroomAccess.classes:[];
  $('homeroomSettingsBtn').hidden=!selectedClass||!classes.includes(selectedClass);
@@ -1497,7 +1497,7 @@ function colorText(hex){
 }
 
 function openHomeroomSettings(tab='Home'){
- if(simulation){openSimulatedHomeroomSettings();return;}
+ 
  if(!homeroomAccess||!homeroomAccess.classes.length)return;
  $('myReportsPanel').hidden=true;
  const panel=$('homeroomSettingsPanel'),root=$('homeroomSettingsContent');panel.hidden=false;root.replaceChildren();
@@ -1875,7 +1875,7 @@ function showAppSaveToast(message,error=false){
 }
 
 function notice(message,error=false){const el=$('notice');el.textContent=message||'';el.className=message?'notice'+(error?' error':''):'';if(message)showAppSaveToast(message,error)}
-function elapsed(started){const seconds=Math.max(0,Math.floor((Date.now()-Number(started))/1000));return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
+function elapsed(started){const seconds=Math.max(0,Math.floor((SPM.now()-Number(started))/1000));return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
 const DIALOG_ICONS={
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>',
   authorization:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -2002,7 +2002,7 @@ function renderRoster(){if(!state)return;const names=(state.rosters[selectedClas
 function tick(){if(!state)return;document.querySelectorAll('.timer[data-started]').forEach(timer=>{
  const card=timer.closest('.active-card'),started=Number(timer.dataset.started);
  const threshold=Number(card.dataset.threshold)||state.settings.threshold;
- const late=(Date.now()+(simulation?simulation.clockOffset:0)-started)/1000>threshold*60;
+ const late=(SPM.now()+(simulation?simulation.clockOffset:0)-started)/1000>threshold*60;
  timer.textContent=simulation?elapsed(started-simulation.clockOffset):elapsed(started);timer.classList.toggle('late',late);
  card.classList.toggle('overdue',late);const tag=card.querySelector('.overdue-tag');if(tag)tag.hidden=!late;
 })}
@@ -2066,7 +2066,7 @@ function refreshLive(force=false){
 }
 function mutate(fn,args,onSuccess){
   if(mutating)return;
-  if(simulation){const result=simulateMutation(fn,args);Promise.resolve().then(()=>onSuccess(result)).catch(e=>notice(e.message||String(e),true));return;}
+  
   mutating=true;mutationVersion++;serverLiveSignature="";
   google.script.run.withSuccessHandler(result=>{
     mutating=false;
@@ -2133,7 +2133,7 @@ function start(name,cls,override=false,button=null){
 
 function overdueReturnDialog(pass){
  return new Promise(resolve=>{
-  const now=Date.now()+(simulation?simulation.clockOffset:0);
+  const now=SPM.now()+(simulation?simulation.clockOffset:0);
   const elapsedMinutes=Math.max(0,(now-pass.started)/60000);
   const threshold=Number(pass.threshold ?? (pass.category==='School'?30:state.settings.threshold));
   const overlay=document.createElement('div');overlay.className='dialog-backdrop';overlay.style.zIndex='80';
@@ -2173,7 +2173,7 @@ async function correctAndReturn(name,cls){
  const pass=state.active.find(p=>p.name===name&&p.className===cls);
  if(!pass)return refreshLive();
  const offset=simulation?simulation.clockOffset:0;
- const now=Date.now()+offset;
+ const now=SPM.now()+offset;
  const localValue=ms=>{const d=new Date(ms);const local=new Date(ms-d.getTimezoneOffset()*60000);return local.toISOString().slice(0,16)};
  const overlay=document.createElement('div');overlay.className='dialog-backdrop';overlay.style.zIndex='80';
  const panel=document.createElement('div');panel.className='dialog';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label','Correct pass start and stop times');
@@ -2211,7 +2211,7 @@ async function finish(name,cls){
  if(mutating)return;
  const pass=state.active.find(p=>p.name===name&&p.className===cls);
  if(!pass)return refreshLive();
- const now=Date.now()+(simulation?simulation.clockOffset:0);
+ const now=SPM.now()+(simulation?simulation.clockOffset:0);
  const threshold=Number(pass.threshold ?? (pass.category==='School'?30:state.settings.threshold));
  const overdue=(now-pass.started)/60000>threshold;
  let actualMinutes=null;
@@ -2221,105 +2221,6 @@ async function finish(name,cls){
   state.active=state.active.filter(p=>!(p.name===name&&p.className===cls));
   lastLiveSignature=liveSignature();renderDashboard();playPassChime('return');if(result.undoToken)showUndoToast(name+' marked returned',()=>undoPassReturn(result.undoToken));
  });
-}
-
-// Developer simulation: the real dashboard renderer and dialogs are reused.
-// The simulated branch of mutate() never invokes google.script.run.
-function enterDeveloperMode(){
- if(!state||!state.user.developer||simulation)return;
- originalState=state;originalHomeroomAccess=homeroomAccess;
- const home=$('simHome');home.replaceChildren();classNames().forEach(c=>home.append(new Option(c,c)));
- home.value=classNames().includes(selectedClass)?selectedClass:classNames()[0]||'';
- $('simRole').value='homeroom';$('simMinutes').value='0';
- $('simRole').onchange=changeSimulationRole;$('simHome').onchange=changeSimulationRole;
- $('simMinutes').oninput=()=>{if(!simulation)return;simulation.clockOffset=Math.max(0,Math.min(600,Number($('simMinutes').value)||0))*60000;tick()};
- simulation={role:'homeroom',homeroom:home.value,clockOffset:0,history:[],source:null};
- $('devToolbar').hidden=false;document.body.classList.add('developer-mode');
- document.dispatchEvent(new Event('passDeveloperModeChanged'));
- $('homeroomSettingsPanel').hidden=true;$('myReportsPanel').hidden=true;
- // Load a fresh, read-only snapshot authorized by the server. The live data is never mutated.
- resetSimulation();
-}
-function changeSimulationRole(){
- if(!simulation)return;
- simulation.role=$('simRole').value;simulation.homeroom=$('simHome').value;
- $('simHomeWrap').hidden=simulation.role!=='homeroom';
- if(simulation.role==='admin'){
-   notice('Administrator simulation: the teacher dashboard is interactive. Administrator editing screens are not simulated in this version.');
- }else notice('');
- homeroomAccess={classes:simulation.role==='homeroom'?[simulation.homeroom]:simulation.role==='admin'?classNames():[],admin:simulation.role==='admin'};
- updateHomeroomGear();
- $('homeroomSettingsPanel').hidden=true;$('myReportsPanel').hidden=true;
- renderDashboard();
-}
-function resetSimulation(){
- if(!simulation)return;
- $('simMinutes').value='0';simulation.clockOffset=0;
- const requestedRole=$('simRole').value,requestedHome=$('simHome').value;
- notice('Preparing a clean simulation…');
- google.script.run.withSuccessHandler(p=>{
-   if(!simulation)return;
-   simulation.source=p;simulation.history=[];
-   state={...originalState,classes:p.classes.map(c=>c.name),classDetails:p.classes,
-     rosters:p.rosters,settings:p.settings,active:[],counts:{},today:p.today};
-   simulation.role=requestedRole;simulation.homeroom=requestedHome;
-   selectedClass=classNames().includes(selectedClass)?selectedClass:classNames()[0]||'';
-   renderClassButtons();changeSimulationRole();notice('Simulation reset. No real passes or daily totals were copied.');
- }).withFailureHandler(e=>notice(e.message||String(e),true)).getDeveloperPreview('teacher','');
-}
-function simulateMutation(fn,args){
- const [name,cls,flag]=args;
- if(!state.rosters[cls]||!state.rosters[cls].includes(name))throw Error('Student not in class.');
- if(fn==='startSchoolPass'){
-   const destination=args[2];
-   if(state.active.some(p=>p.name===name))return {unavailable:true,message:'Student already has an active pass.'};
-   const started=Date.now()+simulation.clockOffset;
-   simulation.history.push({name,cls,started,status:'active',category:'School',destination});
-   return {ok:true,name,className:cls,started,category:'School',destination,threshold:30};
- }
- if(fn==='startPass'){
-   if(state.active.some(p=>p.name===name))return {unavailable:true,message:'Student already has an active pass.'};
-   const count=Number(state.counts[name]||0),limit=Number(state.settings.limit)||2;
-   const limitReached=count>=limit,classBusy=state.active.some(p=>p.className===cls);
-   if(limitReached&&!state.settings.additional)return {unavailable:true,reason:'daily_limit',message:'Daily limit reached.'};
-   const warning=String(state.settings.warning||'').toLowerCase();
-   if(!flag&&(limitReached||(classBusy&&!['off','none','disabled','false','no','0'].includes(warning))))return {needsOverride:true,limitReached,classBusy};
-   const started=Date.now()+simulation.clockOffset;
-   simulation.history.push({name,cls,started,status:'active'});
-   return {ok:true,name,className:cls,started,count:count+1};
- }
- const pass=state.active.find(p=>p.name===name&&p.className===cls);
- if(!pass)return {ok:false};
- const record=simulation.history.findLast(x=>x.name===name&&x.cls===cls&&x.status==='active');
- if(record){record.status=fn==='cancelPass'?'canceled':'returned';record.ended=fn==='returnPass'&&args[3]!==null&&args[3]!==undefined?pass.started+Number(args[3])*60000:Date.now()+simulation.clockOffset; if(fn==='cancelPass')simulation.history=simulation.history.filter(x=>x!==record);}
- return {ok:true,count:pass.category==='School'?null:(fn==='cancelPass'?Math.max(0,Number(state.counts[name]||0)-1):state.counts[name])};
-}
-function openSimulatedHomeroomSettings(){
- if(!simulation||!homeroomAccess.classes.length)return;
- const panel=$('homeroomSettingsPanel'),root=$('homeroomSettingsContent');
- panel.hidden=false;root.replaceChildren();
- const h=document.createElement('h3');h.textContent='Class Appearance · Simulation';root.append(h);
- const p=document.createElement('p');p.textContent='These changes affect the simulated dashboard only and will never be saved.';root.append(p);
- const sel=document.createElement('select');homeroomAccess.classes.forEach(c=>sel.append(new Option(c,c)));root.append(sel);
- const a=document.createElement('input'),b=document.createElement('input');a.type='color';b.type='color';
- const label=(text,input)=>{const l=document.createElement('label');l.textContent=text;l.style.cssText='display:inline-flex;flex-direction:column;gap:6px;margin:15px';l.append(input);root.append(l)};
- label('Header color',a);label('Start Pass button color',b);
- function sync(){const d=state.classDetails.find(x=>x.name===sel.value);a.value=d.color;b.value=d.buttonColor||d.color}
- function update(){const d=state.classDetails.find(x=>x.name===sel.value);d.color=a.value;d.buttonColor=b.value;renderDashboard()}
- sel.onchange=sync;a.oninput=update;b.oninput=update;sync();
- const history=document.createElement('p');history.textContent='Simulated pass events: '+simulation.history.length+'. These events are not recorded in school reports.';root.append(history);
- panel.scrollTop=0;panel.querySelector('button')?.focus();
-}
-function exitDeveloperPreview(){
- if(!simulation)return;
- simulation=null;state=originalState;originalState=null;
- homeroomAccess=originalHomeroomAccess;originalHomeroomAccess=null;
- document.body.classList.remove('developer-mode');$('devToolbar').hidden=true;
- document.dispatchEvent(new Event('passDeveloperModeChanged'));
- $('homeroomSettingsPanel').hidden=true;$('myReportsPanel').hidden=true;
- updateHomeroomGear();
- renderClassButtons();renderDashboard();refreshLive(true);
- notice('Exited Developer Mode. Live data restored.');
 }
 
 // Adaptive background synchronization: 5 seconds when the selected class has
@@ -2705,7 +2606,7 @@ function renderRestrictionManager(root){
    if(selected.length<2){feedback.textContent='Select at least two students.';return;}
    let expires='permanent';if(duration.value==='custom')expires=end.value;
    else if(duration.value!=='permanent'){const d=new Date();d.setDate(d.getDate()+Number(duration.value));expires=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
-   const id=editing||('restriction-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));save.disabled=true;feedback.textContent='Saving…';
+   const id=editing||('restriction-'+SPM.now().toString(36)+'-'+Math.random().toString(36).slice(2,8));save.disabled=true;feedback.textContent='Saving…';
    google.script.run.withSuccessHandler(()=>{save.disabled=false;notice('Restricted group saved.');renderRestrictionManager(root);}).withFailureHandler(e=>{save.disabled=false;feedback.textContent=e.message||String(e);notice(feedback.textContent,true)}).teacherMutateRestriction(editing?'update':'add',id,[...selected],expires);
   });
   function paint(){chips.replaceChildren();selected.forEach(n=>{const chip=restrictionNode('span',n+' ×',chips);chip.className='restrict-chip';chip.onclick=()=>{selected.splice(selected.indexOf(n),1);paint()}});suggestions.replaceChildren();if(search.value.trim())names.filter(n=>n.toLowerCase().includes(search.value.toLowerCase())&&!selected.includes(n)).slice(0,6).forEach(n=>restrictionButton(suggestions,n,()=>{selected.push(n);search.value='';paint()}));}
@@ -2766,7 +2667,7 @@ function toggleTeacherTools(force){const menu=document.getElementById('teacherTo
 function launchTeacherTool(which){toggleTeacherTools(false);if(which==='activity')openTodayActivity();else if(which==='restrictions')openProfileRestrictions();}
 document.addEventListener('click',function(event){const wrap=document.getElementById('teacherToolsWrap');if(wrap&&!wrap.contains(event.target))toggleTeacherTools(false);});
 document.addEventListener('keydown',function(event){if(event.key==='Escape')toggleTeacherTools(false);});
-</script></body>
+</script><script src="practice-tools.js"></script></body>
 </html>
 
 

@@ -263,7 +263,7 @@ header.app-toolbar .personal-gear:hover{background:#E3DFE8}
 .alert-detail-section+.alert-detail-section{margin-top:13px!important}
 .alert-close{width:32px!important;height:32px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:0!important;border-radius:9px!important;background:#F5F2F6!important;color:#62596A!important;font-size:22px!important;font-weight:400!important;cursor:pointer!important}
 .alert-close:hover{background:#ECE6EF!important}
-</style></head><body><div style="background:#29364f;color:white;padding:9px 18px;font:700 13px Arial"><a style="color:white" href="index.html">Learning Edition · Home</a> &nbsp; | &nbsp; Fictional practice data · Foundation preview</div><header class="app-toolbar"><span class="app-brand"><span class="app-brand-dot"></span>School Pass Manager</span><div class="app-toolbar-actions"><nav class="view-switch" aria-label="Dashboard view"><a class="view-choice" href="teacher.html" target="_top">Teacher</a><span class="view-choice active" aria-current="page">Admin</span></nav><a class="personal-gear" href="teacher.html?prefs=1" target="_top" aria-label="My preferences" title="My preferences"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c0-4.3 2.4-6.5 6.5-6.5s6.5 2.2 6.5 6.5"/></svg></a></div></header><main><div id="status" class="status" role="status"></div><div id="loading">Loading administrator data…</div><div id="app" hidden><div class="admin-topline"><span class="sub" id="identity"></span><button class="secondary refreshbtn" onclick="load()">↻ Refresh</button></div>
+</style></head><body><div style="background:#29364f;color:white;padding:9px 18px;font:700 13px Arial"><a style="color:white" href="index.html">Learning Edition · Home</a> &nbsp; | &nbsp; Fictional practice data · Version 0.3</div><header class="app-toolbar"><span class="app-brand"><span class="app-brand-dot"></span>School Pass Manager</span><div class="app-toolbar-actions"><nav class="view-switch" aria-label="Dashboard view"><a class="view-choice" href="teacher.html" target="_top">Teacher</a><span class="view-choice active" aria-current="page">Admin</span></nav><a class="personal-gear" href="teacher.html?prefs=1" target="_top" aria-label="My preferences" title="My preferences"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c0-4.3 2.4-6.5 6.5-6.5s6.5 2.2 6.5 6.5"/></svg></a></div></header><main><div id="status" class="status" role="status"></div><div id="loading">Loading administrator data…</div><div id="app" hidden><div class="admin-topline"><span class="sub" id="identity"></span><button class="secondary refreshbtn" onclick="load()">↻ Refresh</button></div>
 <section class="panel active-overview"><div class="toolbar"><h3>Currently Out</h3><span class="pill" id="outCount"></span></div><div id="activeList"></div></section><nav id="adminNav" class="admin-nav" aria-label="Administration sections" hidden>
 <button type="button" data-section="" onclick="closeEditor()" aria-label="Home" title="Administration home">⌂</button>
 <button type="button" data-section="classes" onclick="show('classes')">Classes</button>
@@ -277,7 +277,7 @@ header.app-toolbar .personal-gear:hover{background:#E3DFE8}
 <nav class="breadcrumbs" id="adminCrumbs" aria-label="Breadcrumb"></nav>
 <div class="toolbar editor-heading"><h2 id="sectionTitle"></h2></div>
 <div id="sectionBody"></div></section></div></main>
-<script src="simulation.js" data-role="admin"></script><script>
+<script src="demo-data.js"></script><script src="simulation.js" data-role="admin"></script><script>
 const $=id=>document.getElementById(id);let data=null,currentSection='',currentClass='',saving=false;
 
 let appSaveToastTimer=null;
@@ -345,7 +345,7 @@ function confirmAction(message,onConfirm,options={}){
  actions.append(cancel,proceed);modal.append(heading,description,actions);overlay.append(modal);document.body.append(overlay);
  document.addEventListener('keydown',onKey,true);cancel.focus();
 }
-function renderActive(){const box=$('activeList');box.replaceChildren();$('outCount').textContent=data.active.length+' out';if(!data.active.length){box.append(el('p','No students currently out.','sub'));return}data.active.forEach(p=>{const r=el('div',undefined,'active-row'),d=el('div',undefined,'grow');d.append(el('strong',p.name),el('div','Class '+p.className+' · '+Math.floor((Date.now()-p.started)/60000)+' minutes','sub'));const b=el('button','Mark Returned');b.onclick=()=>{confirmAction('Mark '+p.name+' returned?',()=>api('adminClosePass',[p.name,p.className,false]),{title:'Mark Student Returned',action:'Mark Returned',danger:false})};const c=el('button','Correct Missed Return','action-related');c.onclick=()=>{confirmAction('Close this pass without recording an extended visit?',()=>api('adminClosePass',[p.name,p.className,true]),{title:'Correct Missed Return',action:'Close Pass',danger:false})};r.append(d,b,c);box.append(r)})}
+function renderActive(){const box=$('activeList');box.replaceChildren();$('outCount').textContent=data.active.length+' out';if(!data.active.length){box.append(el('p','No students currently out.','sub'));return}data.active.forEach(p=>{const r=el('div',undefined,'active-row'),d=el('div',undefined,'grow');d.append(el('strong',p.name),el('div','Class '+p.className+' · '+Math.floor((SPM.now()-p.started)/60000)+' minutes','sub'));const b=el('button','Mark Returned');b.onclick=()=>{confirmAction('Mark '+p.name+' returned?',()=>api('adminClosePass',[p.name,p.className,false]),{title:'Mark Student Returned',action:'Mark Returned',danger:false})};const c=el('button','Correct Missed Return','action-related');c.onclick=()=>{confirmAction('Close this pass without recording an extended visit?',()=>api('adminClosePass',[p.name,p.className,true]),{title:'Correct Missed Return',action:'Close Pass',danger:false})};r.append(d,b,c);box.append(r)})}
 let adminSubpage='';
 function setAdminSubpage(label){adminSubpage=label;const title=$('sectionTitle');if(currentSection==='classes')title.textContent=label||'Manage Classes';updateAdminBreadcrumbs();}
 function updateAdminBreadcrumbs(){
@@ -470,7 +470,7 @@ function editableRows(b,headers,values,save,kind){const wrap=el('div');b.append(
 function renderStaff(){
  const b=body();b.append(el('p','Assign Teacher or Admin access to fictional staff.','sub'));
  const wrap=el('div');b.append(wrap);
- let entries=data.staff.map(s=>({name:s.name,email:s.email,role:s.role,developer:!!s.developer}));
+ let entries=data.staff.map(s=>({name:s.name,email:s.email,role:s.role,}));
  function draw(){wrap.replaceChildren();entries.forEach((s,i)=>{
   const r=el('div',undefined,'staff-editor-row');
   const name=document.createElement('input');name.placeholder='Name';name.value=s.name;name.oninput=()=>s.name=name.value;
@@ -481,7 +481,7 @@ function renderStaff(){
   r.prepend(name,email,role);wrap.append(r);
  })}
  draw();const actions=el('div',undefined,'actions');
- addButton(actions,'+ Add Staff',()=>{entries.push({name:'',email:'',role:'Teacher',developer:false});draw()},'secondary');
+ addButton(actions,'+ Add Staff',()=>{entries.push({name:'',email:'',role:'Teacher',});draw()},'secondary');
  addButton(actions,'Save Staff List',()=>api('adminSaveStaff',[entries]));b.append(actions);
 }
 
@@ -504,7 +504,7 @@ function renderRestrictions(){
   if(pending||saving||selected.length<2)return;
   if(selected.some(n=>!valid.has(n))){status('A selected student is no longer on a roster.',true);return}
   const action=editingId===null?'add':'update';
-  const id=editingId||('restriction-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9));
+  const id=editingId||('restriction-'+SPM.now().toString(36)+'-'+Math.random().toString(36).slice(2,9));
   let expiry=duration.value;if(expiry==='custom')expiry=expiryInput.value;else if(expiry!=='permanent'){const d=new Date();d.setDate(d.getDate()+Number(expiry));expiry=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}mutate(action,id,[...selected],expiry);
  });
  const cancel=addButton(controls,'Cancel',()=>{if(pending)return;selected=[];editingId=null;query='';draw()},'secondary');
@@ -873,7 +873,7 @@ function adminRosterManager(cls){setAdminSubpage(cls+' · Roster Manager');
 
 </script>
 
-</body></html>
+<script src="practice-tools.js"></script></body></html>
 
 
 
