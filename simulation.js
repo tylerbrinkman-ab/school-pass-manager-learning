@@ -31,7 +31,8 @@ const role=document.currentScript.dataset.role;
 try {const saved=JSON.parse(localStorage.getItem(key));if(saved){store=saved.store;sampleVisits=saved.visits;}}catch(e){}
 store.counts ||= {}; store.queues ||= {}; store.preferences ||= {}; store.restrictionGroups ||= [];
 const user=()=>role==='admin'?{name:'Demo Administrator',email:'admin@demo.example',admin:true}:{name:'Teacher 1',email:'teacher1@demo.example',admin:false};
-const save=()=>{try{localStorage.setItem(key,JSON.stringify({store,visits:sampleVisits,offset}));}catch(e){}};
+const sortRosters=()=>Object.values(store.rosters).forEach(r=>r.sort((a,b)=>a.localeCompare(b)));sortRosters();
+const save=()=>{sortRosters();try{localStorage.setItem(key,JSON.stringify({store,visits:sampleVisits,offset}));}catch(e){}};
 const dashboard=()=>({...store,user:user(),classes:store.classDetails.map(c=>c.name)});
 const queue=c=>({className:c,items:store.queues[c]||[],version:JSON.stringify(store.queues[c]||[])});
 const uid=()=>Math.random().toString(36).slice(2)+now();
@@ -70,7 +71,7 @@ for(const method of ['removeFromQueue','clearTeacherQueue','reorderQueue','addTo
 const oldReports=actions.getPassReports;actions.getPassReports=(from,to,cls,student)=>{const all=sampleVisits;try{sampleVisits=all.filter(v=>v.date>=from&&v.date<=to&&v.status!=='Cancelled');const r=oldReports(from,to,cls,student);const over=v=>v.category!=='School'&&!v.excused&&v.minutes>v.threshold;r.summary.overLimit=r.visits.filter(over).length;for(const p of r.students)p.overLimit=r.visits.filter(v=>v.name===p.name&&over(v)).length;return r;}finally{sampleVisits=all;}};
 actions.adminSearchPassHistory=(date,start,end)=>({date,startTime:start,endTime:end,matches:[...sampleVisits,...store.active.map(p=>({...p,status:'Active'}))].filter(v=>{const t=new Date(v.started).toTimeString().slice(0,5);return v.date===date&&(!start||t>=start)&&(!end||t<=end);})});
 const oldCancel=actions.cancelPass;actions.cancelPass=(n,c)=>{const p=store.active.find(p=>p.name===n&&p.className===c);const r=oldCancel(n,c);sampleVisits.push({...p,status:'Cancelled',minutes:0,returned:null});return r;};
-function runner(success,failure){return new Proxy({}, {get(_,prop){if(prop==='withSuccessHandler')return f=>runner(f,failure);if(prop==='withFailureHandler')return f=>runner(success,f);return (...args)=>setTimeout(()=>{try{if(!actions[prop])throw Error('Operation unavailable in learning preview: '+String(prop));const result=actions[prop](...args);recount();save();success?.(clone(result));}catch(e){if(failure)failure(e);else console.error(e);}},0)}})}
+function runner(success,failure){return new Proxy({}, {get(_,prop){if(prop==='withSuccessHandler')return f=>runner(f,failure);if(prop==='withFailureHandler')return f=>runner(success,f);return (...args)=>setTimeout(()=>{try{if(!actions[prop])throw Error('Operation unavailable in learning preview: '+String(prop));sortRosters();const result=actions[prop](...args);recount();save();success?.(clone(result));}catch(e){if(failure)failure(e);else console.error(e);}},0)}})}
 delete store.notifications;
 window.SPM={now,advance(minutes){if(!Number.isFinite(minutes)||minutes<0||minutes>60)throw Error('Choose 0–60 minutes.');if(new Date(now()+minutes*60000).toLocaleDateString('sv-SE')!==today)throw Error('Practice clock cannot cross midnight.');offset+=minutes*60000;save();location.reload();}};
 window.google={script:{run:runner()}};
