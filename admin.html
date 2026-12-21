@@ -1,0 +1,879 @@
+
+
+
+
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pass Administration</title><link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet"><style>
+:root{--ink:#26364c;--muted:#617185;--line:#d8dfe9;--bg:#f4f5f9;--accent:#287c76}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px 'Nunito Sans',sans-serif}header{background:#243951;color:white;padding:25px max(22px,calc((100vw - 1120px)/2))}h1{font:700 30px Quicksand,sans-serif;margin:0}h2{font:700 23px Quicksand,sans-serif;margin:0 0 8px}h3{font:700 19px Quicksand,sans-serif;margin:0}p{margin:5px 0 13px}main{max-width:1120px;margin:auto;padding:24px 18px 70px}.sub{color:var(--muted);font-size:13px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:13px;margin:20px 0}.card,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 3px 12px #26344808}.card{cursor:pointer;text-align:left;color:inherit;font:inherit;min-height:125px}.card:hover{border-color:var(--accent)}.card strong{font-size:19px;display:block;margin:8px 0}.panel{margin-top:18px}.hidden,[hidden]{display:none!important}button{cursor:pointer;font:800 14px 'Nunito Sans',sans-serif;border-radius:9px;border:0;padding:11px 15px;background:#287c76;color:white}button.secondary{background:#e9edf3;color:#25364b}button.danger{background:#9e2d45}button:disabled{opacity:.5;cursor:default}.toolbar,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}.classrow.dragging{opacity:.45}.classrow.drag-over{border:2px dashed #287c76;background:#e9f5f1}.drag-handle{font-size:23px;color:#617185;cursor:grab;user-select:none;touch-action:none;padding:5px 3px}.drag-handle:active{cursor:grabbing}.order-note{margin:6px 0 12px}.classrow,.active-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:11px;padding:11px;margin:9px 0}.swatch{width:52px;height:49px;border-radius:9px;color:white;display:grid;place-items:center;font-weight:900;flex:none}.grow{flex:1;min-width:0}label{display:block;font-size:13px;font-weight:800;margin:13px 0 5px}input,select,textarea{font:inherit;width:100%;border:1px solid #bfcbd9;border-radius:9px;padding:10px;background:#fff;color:var(--ink)}textarea{min-height:190px;resize:vertical;line-height:1.6}input[type=color]{width:65px;height:44px;padding:3px}input[type=checkbox]{width:auto}input[type=date]{width:190px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.flex{display:flex;gap:12px;align-items:center}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.status{margin:15px 0;padding:12px;border-radius:9px;background:#e9f5f1;color:#225e58;white-space:pre-wrap}.status.error{background:#ffe9ed;color:#962a43}.status:empty{display:none}.pill{background:#edf0f6;border-radius:20px;padding:5px 10px;font-size:12px}.warning{background:#fff2d9;color:#76511e;padding:12px;border-radius:9px;font-size:13px;margin-top:12px}.rowedit{display:grid;grid-template-columns:1fr 1fr 130px 42px;gap:8px;margin:7px 0}.rowedit.two{grid-template-columns:1fr 1fr 42px}.rowedit.med{grid-template-columns:1fr 105px 120px 95px 42px}.rowedit button{padding:7px}.tiny{font-size:12px;color:var(--muted)}@media(max-width:650px){.grid2{grid-template-columns:1fr}.rowedit,.rowedit.med{grid-template-columns:1fr 1fr}.rowedit.two{grid-template-columns:1fr 1fr}.rowedit button{width:100%}header{padding:22px}}
+
+.report-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:15px 0}.report-controls label{font-weight:700;font-size:13px}.report-controls input,.report-controls select{display:block;width:100%;margin-top:5px;padding:9px;border:1px solid #bbc8d7;border-radius:8px;background:white;color:#26364c}.report-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.report-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}.report-metric{background:#eef2f6;border-radius:12px;padding:14px}.report-metric small{display:block;color:#617185;font-size:12px}.report-metric strong{font-size:24px;font-family:Quicksand,sans-serif}.report-table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0 20px}.report-table th,.report-table td{padding:10px 7px;border-bottom:1px solid #d8dfe9;text-align:left}.report-table th{background:#eef2f6}.report-muted{color:#617185;font-size:13px}.report-warn{background:#fff2d9;color:#76511e;padding:10px;border-radius:8px}.report-sort{display:flex;align-items:center;gap:10px;font-size:13px;margin:12px 0}.report-sort select{padding:8px;border:1px solid #bbc8d7;border-radius:8px}@media(max-width:650px){.report-results{overflow-x:auto}.report-table{min-width:630px}}@media print{header,.cards,.toolbar,.report-controls,.report-actions,.report-sort,.roster-panel,.class-panel,.active-panel,.foot,.refreshbtn,.report-open,.status{display:none!important}body{background:white!important}.report-results{overflow:visible!important}.report-table{font-size:10px}main{padding:0!important}.panel{border:0!important;box-shadow:none!important}.report-metric{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* Medical exemptions: simple student-focused editor */
+.med-confirm-modal{max-width:460px;border-top:5px solid #9e2d45}
+.med-confirm-modal h3{color:#8d263e}
+.med-remove-description{font-weight:800;font-size:16px;line-height:1.5;margin-top:17px}
+.med-confirm-modal .actions{justify-content:flex-end}
+
+.med-list{display:grid;gap:10px;margin-top:16px}.med-item{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--line);border-radius:11px;flex-wrap:wrap}.med-item .grow strong{display:block;font-size:15px}.med-item .sub{margin-top:4px}.med-item button{padding:9px 12px}.med-empty{padding:17px;background:#f6f8fa;border-radius:10px;color:var(--muted)}
+.med-overlay{position:fixed;inset:0;background:#17253499;display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}.med-modal{background:white;border-radius:18px;width:min(100%,510px);max-height:calc(100vh - 32px);overflow-y:auto;padding:24px;box-shadow:0 20px 65px #17253455}.med-modal .toolbar{margin-bottom:7px}.med-modal h3{font-size:22px}.med-option{display:flex;align-items:flex-start;gap:12px;padding:15px;border:1px solid var(--line);border-radius:11px;margin-top:12px;cursor:pointer}.med-option input{width:19px;height:19px;margin:2px 0 0;flex:none;accent-color:#287c76}.med-option strong{display:block}.med-option .sub{display:block;margin-top:4px;line-height:1.5}.med-search-wrap{position:relative}.med-search-results{position:absolute;z-index:110;top:100%;left:0;right:0;background:white;border:1px solid #bfcbd9;border-radius:10px;box-shadow:0 8px 24px #17253422;max-height:220px;overflow:auto}.med-search-results button{display:block;width:100%;text-align:left;border-radius:0;background:white;color:var(--ink);font-weight:700;padding:11px 13px}.med-search-results button:hover,.med-search-results button:focus{background:#e9f5f1}.med-selected{margin-top:6px;color:#226e66;font-size:12px;font-weight:800}.med-time{margin:12px 0 0 31px}.med-time input{max-width:145px}.med-modal .actions{justify-content:flex-end}.med-modal .status{margin-top:10px}
+.staff-editor-row{display:grid;grid-template-columns:1fr 1.4fr 120px 42px;gap:8px;align-items:center;margin:9px 0}.developer-check{display:flex;align-items:center;gap:7px;margin:0;white-space:nowrap}@media(max-width:750px){.staff-editor-row{grid-template-columns:1fr 1fr}.staff-editor-row>*{min-width:0}}
+.school-destination-row{display:flex;gap:8px;align-items:center;margin:8px 0}.school-destination-row input{flex:1;min-width:0}.school-destination-row button{flex:none;padding:9px 12px}.school-destination-add{display:flex;gap:9px;margin-top:14px}.school-destination-add input{flex:1;min-width:0}.school-destination-add button{flex:none}@media(max-width:550px){.school-destination-row button{padding:9px}.school-destination-add{flex-wrap:wrap}}
+
+/* Restricted groups: roster picker and separate group cards */
+.restriction-editor{background:#f5f7fa;border:1px solid var(--line);border-radius:13px;padding:17px;margin:17px 0 24px}.restriction-editor h3{margin-bottom:12px}.restriction-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.restriction-chip{display:inline-flex;align-items:center;gap:8px;background:#e9edf3;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:700}.restriction-chip-remove{padding:0 4px!important;background:transparent!important;color:#26364c!important;font-size:19px!important}.restriction-suggestions{max-height:195px;overflow:auto;margin-top:6px}.restriction-suggestion{display:block;width:100%;text-align:left;background:white;color:#26364c;border:1px solid var(--line);border-radius:7px;margin:3px 0}.restriction-suggestion:hover{background:#e9f5f1}.restriction-group-list{display:grid;gap:11px;margin-top:13px}.restriction-group-card{border:1px solid var(--line);border-radius:12px;padding:14px 16px}.restriction-card-actions{display:flex;gap:7px}.restriction-card-actions button{padding:8px 11px}.restriction-missing{background:#fff2d9;color:#76511e}
+
+#editor .restriction-suggestions .restriction-suggestion{background:#fff!important;color:#26364c!important;border:1px solid #E0DDE7!important;padding:10px 12px!important;min-height:41px!important;text-align:left!important}
+#editor .restriction-suggestions .restriction-suggestion:hover,#editor .restriction-suggestions .restriction-suggestion:focus-visible{background:#F3EBF8!important;color:#513F66!important;border-color:#CDB8E0!important}
+.restriction-suggestions{max-height:225px;overflow-y:auto}
+/* Consistent application confirmation dialogs */
+.app-confirm-backdrop{position:fixed;inset:0;z-index:500;background:#17253499;display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(2px)}
+.app-confirm-box{width:min(100%,440px);background:#fff;border-radius:18px;padding:25px;box-shadow:0 20px 65px #17253455;border-top:5px solid #9e2d45}
+.app-confirm-box h3{font:700 22px Quicksand,sans-serif;color:#26364c;margin:0 0 13px}.app-confirm-box p{font-size:15px;line-height:1.55;margin:0 0 22px}.app-confirm-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+
+/* Workspace navigation */
+#menu[hidden]{display:none!important}
+.workspace-open #editor{margin-top:14px}
+.workspace-open #editor>.toolbar{position:relative;margin-bottom:16px}
+.workspace-open #editor>.toolbar h2{font-size:26px}
+.workspace-tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:16px 0 20px;padding-bottom:9px}
+.workspace-tabs button{background:transparent;color:var(--muted);border:1px solid transparent;border-radius:9px;padding:10px 14px}
+.workspace-tabs button.selected{background:#e9f5f1;border-color:#c4ded9;color:#205f59}
+#app>section.panel:first-of-type{position:sticky;top:0;z-index:18;box-shadow:0 5px 18px #26344815;margin-top:12px;padding:13px 18px}
+#activeList:not(:empty){max-height:190px;overflow:auto}
+#activeList .active-row{margin:6px 0;padding:8px}
+@media(max-width:650px){#app>section.panel:first-of-type{top:0} .workspace-tabs{gap:3px}.workspace-tabs button{padding:9px}}
+
+/* Friendly, restrained administration navigation */
+body{background:#F8F6FA}
+header{background:#243951}
+.view-switch{display:flex;align-items:center;gap:3px;padding:4px;border:1px solid #ffffff4d;border-radius:999px;background:#ffffff18}
+.view-choice{display:inline-flex;align-items:center;justify-content:center;padding:10px 19px;border-radius:999px;text-decoration:none;color:white;font:800 14px 'Nunito Sans',sans-serif;min-width:82px}
+.view-choice.active{background:white;color:#243951;box-shadow:0 2px 7px #00000015}
+.view-choice:not(.active):hover{background:#ffffff25}
+.admin-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px;padding:0 3px}
+.admin-nav{display:flex;gap:5px;align-items:center;flex-wrap:wrap;background:#F0EAF3;border:1px solid #E8DFEC;border-radius:17px;padding:8px;margin-bottom:17px}
+.admin-nav button{border:1px solid transparent;background:transparent;color:#5E5066;border-radius:999px;padding:11px 15px;font:800 13px 'Nunito Sans',sans-serif}
+.admin-nav button:hover{background:#E6D9EB}
+.admin-nav button.selected{background:#E5D0E9;color:#683C71;border-color:#D6B9DD}
+.breadcrumbs{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;color:#7A6C83;font-size:13px;font-weight:700}
+.breadcrumbs button{background:transparent;color:#7A6C83;padding:4px 0;border-radius:0;font-size:13px}
+.breadcrumbs button:hover{text-decoration:underline;color:#683C71}
+.breadcrumbs .separator{color:#B3A4BD}
+.breadcrumbs .current{color:#3E3450}
+.editor-heading{margin-bottom:18px}
+.editor-heading h2{font-size:28px}
+#editor{border-radius:19px}
+#editor .panel,.card{border-radius:17px}
+#editor .secondary,.classrow .secondary{background:#F0EDF5;color:#51435F}
+#editor .secondary:hover,.classrow .secondary:hover{background:#E7DDEC}
+#editor button:not(.secondary):not(.danger):not(.restriction-chip-remove):not(.restriction-suggestion){background:#287C76}
+#editor button:not(.secondary):not(.danger):not(.restriction-chip-remove):not(.restriction-suggestion):hover{background:#206A65}
+.active-overview{margin-top:0!important}
+.workspace-open .active-overview{padding:12px 17px!important}
+.workspace-open .active-overview #activeList:empty{display:none}
+.workspace-open .active-overview .toolbar h3{font-size:16px}
+.workspace-open .active-overview #activeList>p{margin:2px 0;font-size:12px}
+.workspace-open .active-overview #activeList:not(:empty){max-height:130px}
+#app>section.panel:first-of-type{position:static;box-shadow:0 3px 12px #26344808}
+@media(max-width:680px){.view-choice{padding:9px 12px;min-width:65px}.admin-nav{gap:3px}.admin-nav button{padding:9px 11px;font-size:12px}.admin-topline{margin-top:2px}.editor-heading h2{font-size:24px}}
+
+/* Navigation refinements: cards are the home menu; navigation only appears inside a section. */
+#adminNav[hidden]{display:none!important}
+#adminNav button[data-section=""]{font-size:23px;line-height:1;padding:6px 15px 10px}
+/* Specificity deliberately overrides the general teal admin button rule. */
+#editor .breadcrumbs button,
+#editor .breadcrumbs button:not(.secondary):not(.danger):not(.restriction-chip-remove){background:transparent!important;color:#82678B!important;border:0!important;box-shadow:none!important;padding:3px 0!important;text-decoration:none!important;font:700 13px 'Nunito Sans',sans-serif!important}
+#editor .breadcrumbs button:hover,
+#editor .breadcrumbs button:not(.secondary):not(.danger):not(.restriction-chip-remove):hover{background:transparent!important;color:#654572!important;text-decoration:underline!important}
+#editor .breadcrumbs .current{color:#3E3450;font-weight:800}
+#editor .action-related,#editor .action-related:not(.secondary):not(.danger):not(.restriction-chip-remove),
+#editor .action-print,#editor .action-print:not(.secondary):not(.danger):not(.restriction-chip-remove){background:#75569A!important;color:#FFFFFF!important}
+#editor .action-related:hover,#editor .action-print:hover{background:#624482!important}
+#activeList .action-related{background:#75569A!important;color:white!important}
+#activeList .action-related:hover{background:#624482!important}
+#editor .workspace-tabs button.selected{background:#E5D0E9!important;border-color:#D6B9DD!important;color:#683C71!important}
+#editor .workspace-tabs button:not(.selected){background:#F0EAF3!important;color:#68476D!important}
+#editor .workspace-tabs button:hover{background:#E6D9EB!important}
+
+/* Developer inline wording editor; isolated from the normal dashboard styles. */
+#iteToolbar{position:fixed;left:14px;bottom:14px;z-index:9000;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#192B42;color:white;padding:10px 13px;border-radius:13px;box-shadow:0 10px 35px #0004;font:700 13px 'Nunito Sans',Arial,sans-serif;max-width:calc(100vw - 28px)}
+#iteToolbar[hidden],#iteOverlay[hidden]{display:none!important}
+#iteToolbar button,#iteOverlay button{border:0;border-radius:8px;padding:9px 12px;font:800 13px 'Nunito Sans',Arial,sans-serif;cursor:pointer}
+#iteToolbar button{background:#F0EAF3;color:#483451}
+#iteToolbar button.itePublish{background:#287C76;color:white}
+#iteToolbar button:disabled{opacity:.5;cursor:wait}
+body.iteEditing .iteCandidate:hover{outline:2px dashed #A35CB2!important;outline-offset:3px;cursor:text!important}
+#iteOverlay{position:fixed;inset:0;z-index:9100;background:#142437aa;display:flex;align-items:center;justify-content:center;padding:14px}
+#iteDialog{background:#fff;color:#22364A;width:min(460px,100%);border-radius:16px;padding:23px;box-shadow:0 20px 60px #0004;font:15px 'Nunito Sans',Arial,sans-serif}
+#iteDialog h3{margin:0 0 8px;font:700 22px 'Quicksand',sans-serif}
+#iteDialog p{font-size:13px;color:#526477;margin:0 0 14px}
+#iteInput{width:100%;min-height:70px;resize:vertical;border:2px solid #B9A0C7;border-radius:9px;padding:11px;font:600 15px 'Nunito Sans',Arial,sans-serif;color:#22364A;background:white}
+#iteActions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:13px}
+#iteActions .iteSave{background:#287C76;color:white}
+#iteActions .iteReset{background:#F7E8ED;color:#922B49}
+#iteNote{font-size:12px;color:#526477;margin-top:8px}
+
+/* Unified application toolbar — matches the teacher dashboard. */
+header.app-toolbar{height:49px;min-height:49px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#F9F5FA;color:#26364c;border-bottom:1px solid #E9E1EA;max-width:none}
+.app-brand{display:inline-flex;align-items:center;gap:10px;color:#51425b;font:800 14px 'Quicksand',sans-serif;white-space:nowrap}
+.app-brand-dot{width:11px;height:11px;border-radius:50%;background:#C77FA9;flex:none}
+.app-toolbar-actions{display:flex;align-items:center;gap:12px;margin-left:auto;min-width:0}
+header.app-toolbar .view-switch{display:inline-flex;align-items:center;gap:3px;padding:3px;border:1px solid #E0DCE5;background:#EEEAF1;border-radius:999px;white-space:nowrap}
+header.app-toolbar .view-choice{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:6px 12px;min-width:0;text-decoration:none;color:#665C6C;font:800 12px 'Nunito Sans',sans-serif;line-height:1.2}
+header.app-toolbar .view-choice.active{background:#fff;color:#43394B;box-shadow:0 2px 5px #00000012}
+header.app-toolbar .view-choice:not(.active):hover{background:#ffffffb5}
+header.app-toolbar .personal-gear{height:34px;width:34px;border-radius:50%;background:#ECECF0;border:1px solid #D7D7DE;display:grid;place-items:center;color:#6A6871;padding:0;text-decoration:none;flex-shrink:0}
+header.app-toolbar .personal-gear svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+header.app-toolbar .personal-gear:hover{background:#E3DFE8}
+.admin-dev-entry{display:flex;justify-content:center;margin:25px 0 10px}
+.admin-dev-entry button{font-size:12px;padding:9px 13px;background:#F0EDF5;color:#62556A}
+.admin-dev-entry button:hover{background:#E7DDEC}
+.admin-dev-notice{padding:12px 15px;margin:14px 0;background:#FFF3DD;color:#75531C;border:1px solid #EFDDBB;border-radius:10px;font-size:13px}
+@media(max-width:560px){header.app-toolbar{padding:0 10px;gap:8px}.app-brand{font-size:11px}.app-toolbar-actions{gap:6px}header.app-toolbar .view-choice{padding:5px 7px;font-size:10px}header.app-toolbar .personal-gear{width:32px;height:32px}}
+@media print{.admin-dev-entry,.app-toolbar-actions{display:none!important}}
+
+/* Administration home — six equal-sized, color-accented navigation cards. */
+#menu.admin-menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:20px 0 26px}
+#menu .admin-menu-card{--card-accent:#88499a;--card-wash:#f2e7f6;min-width:0;min-height:148px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:14px;padding:19px 20px;background:#fff;border:1px solid #e1e0e9;border-radius:17px;box-shadow:0 3px 12px #26344808;text-align:left;transition:border-color .16s,box-shadow .16s,transform .16s}
+#menu .admin-menu-card:hover{border-color:var(--card-accent);box-shadow:0 7px 19px #26344813;transform:translateY(-2px)}
+#menu .admin-menu-card:focus-visible{outline:3px solid var(--card-accent);outline-offset:3px}
+#menu .admin-card-icon-wrap{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:var(--card-wash);color:var(--card-accent)}
+#menu .admin-card-icon{width:23px;height:23px;display:block}
+#menu .admin-card-copy{display:block;min-width:0}
+#menu .admin-menu-card strong{display:block;margin:0 0 5px;font:700 17px 'Quicksand',sans-serif;line-height:1.3;color:#26364c}
+#menu .admin-menu-card .sub{display:block;font:600 12.5px/1.45 'Nunito Sans',sans-serif;color:#647184}
+#menu .admin-card-classes{--card-accent:#88499a;--card-wash:#f2e7f6}
+#menu .admin-card-staff{--card-accent:#4778a2;--card-wash:#e7f0f9}
+#menu .admin-card-restrictions{--card-accent:#b75f80;--card-wash:#faeaf0}
+#menu .admin-card-medical{--card-accent:#287f71;--card-wash:#e6f3ee}
+#menu .admin-card-reports{--card-accent:#a77531;--card-wash:#faf0df}
+#menu .admin-card-settings{--card-accent:#6568a5;--card-wash:#ececfa}
+@media(max-width:800px){#menu.admin-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:510px){#menu.admin-menu-grid{grid-template-columns:1fr;gap:11px}#menu .admin-menu-card{min-height:105px;flex-direction:row;align-items:center;padding:15px 17px}}
+@media(prefers-reduced-motion:reduce){#menu .admin-menu-card{transition:none}#menu .admin-menu-card:hover{transform:none}}
+/* v18: unified reporting and seven-card administration */
+#menu.admin-menu-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:13px}
+#menu .admin-menu-card{grid-column:span 3;min-height:142px;padding:17px 16px;gap:10px}
+#menu .admin-menu-card:nth-child(n+5){grid-column:span 4}
+#menu .admin-menu-card strong{font-size:15px}
+#menu .admin-menu-card .sub{font-size:12px}
+#menu .admin-card-history{--card-accent:#a05a8d;--card-wash:#f6e9f2}
+@media(max-width:850px){#menu.admin-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#menu .admin-menu-card,#menu .admin-menu-card:nth-child(n+5){grid-column:span 1}}
+@media(max-width:520px){#menu.admin-menu-grid{grid-template-columns:1fr}#menu .admin-menu-card,#menu .admin-menu-card:nth-child(n+5){grid-column:span 1}}
+.ar-title{font-size:23px;margin:0 0 5px}.ar-subtitle{color:#697386;margin:0 0 17px}.ar-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}.ar-choice{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:166px;padding:20px!important;border:1px solid #e2dce7!important;border-radius:16px!important;background:white!important;color:#26364c!important;text-align:left}.ar-choice:hover{border-color:#ad84b2!important;background:#fbf7fc!important}.ar-choice-icon{display:grid;place-items:center;width:45px;height:45px;border-radius:12px;background:#f0e6f4;color:#88499a;font-size:24px}.ar-choice.class .ar-choice-icon,.ar-class .ar-choice-icon{background:#e7f0f9;color:#4778a2}.ar-student .ar-choice-icon{background:#e6f3ee;color:#287f71}.ar-choice strong{font:700 17px Quicksand,sans-serif}.ar-choice small{color:#687489;font-size:12px}.ar-back{background:transparent!important;color:#75569a!important;padding:5px 0!important;margin:0 0 12px!important}.ar-config{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0}.ar-field{display:block;font-weight:800;font-size:13px}.ar-field input,.ar-field select{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #cdd1dc;border-radius:9px;background:#fff;color:#26364c}.ar-actions,.ar-result-actions{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:12px 0 17px}.ar-primary{background:#75569a!important;color:white!important}.ar-detail-toggle{margin-right:auto;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;cursor:pointer}.ar-detail-toggle input{accent-color:#75569a;width:17px;height:17px}.ar-metrics{display:grid;gap:11px;margin:10px 0 16px}.ar-four{grid-template-columns:repeat(4,minmax(0,1fr))}.ar-five{grid-template-columns:repeat(6,minmax(0,1fr))}.ar-five .ar-metric:nth-child(-n+3){grid-column:span 2}.ar-five .ar-metric:nth-child(n+4){grid-column:span 3}.ar-metric{padding:14px 16px;border:1px solid #e5dfe9;border-radius:13px;background:#f0e6f4;min-width:0}.ar-metric small{display:block;font:700 12px Nunito Sans,sans-serif;color:#72527c}.ar-metric strong{display:block;margin-top:5px;font:700 25px Quicksand,sans-serif;color:#593b68}.ar-tone-1{background:#f5dfed}.ar-tone-1 small,.ar-tone-1 strong{color:#823c70}.ar-tone-2{background:#e0f0eb}.ar-tone-2 small,.ar-tone-2 strong{color:#245e53}.ar-tone-3{background:#e6edf9}.ar-tone-3 small,.ar-tone-3 strong{color:#37577e}.ar-tone-4{background:#f8eddd}.ar-tone-4 small,.ar-tone-4 strong{color:#805b31}.ar-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.ar-chart-card{border:1px solid #e3dfe9;border-radius:14px;padding:15px;background:#fff;min-width:0;margin-bottom:13px}.ar-chart-card h4,.ar-detail-section h4{font:700 16px Quicksand,sans-serif;margin:0 0 12px}.ar-line{width:100%;height:auto;max-height:205px}.ar-donut-layout{display:flex;align-items:center;justify-content:center;gap:20px;min-height:190px}.ar-donut{width:150px;height:150px;border-radius:50%;flex:none;display:grid;place-items:center}.ar-donut-center{width:106px;height:106px;border-radius:50%;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.ar-donut-center strong{font:700 18px Quicksand,sans-serif}.ar-donut-center small{font-size:11px;color:#647184}.ar-legend{min-width:0;flex:1}.ar-legend-row{display:flex;gap:7px;align-items:center;font-size:11px;margin:7px 0}.ar-legend-row i{width:10px;height:10px;flex:none;border-radius:3px}.ar-legend-row span{flex:1;min-width:0}.ar-legend-row b{white-space:nowrap;font-size:10px}.ar-footnote,.ar-method{font-size:11px;color:#697386;margin:8px 0 0}.ar-method{margin:13px 0 0}.ar-empty{padding:40px 12px;text-align:center;color:#697386}.ar-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 20px}.ar-bar-row{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr 25px;align-items:center;gap:9px;font-size:12px}.ar-bar-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ar-bar-track{background:#f0eaf3;border-radius:9px;height:11px}.ar-bar-fill{background:#a35495;border-radius:9px;height:11px}.ar-search{padding:8px 10px;border:1px solid #cdd1dc;border-radius:9px;width:min(100%,280px);margin:0 0 10px}.ar-detail-section{border-top:1px solid #e3dfe9;padding-top:18px;margin-top:18px}.ar-table-wrap{overflow-x:auto}.ar-table{border-collapse:collapse;width:100%;font-size:12px}.ar-table th,.ar-table td{padding:9px 8px;border-bottom:1px solid #e6e7ed;text-align:left;white-space:nowrap}.ar-table th{background:#f3eff5;color:#554764}.ar-pager{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:10px 0}.ar-pager button{padding:6px 9px;font-size:11px}.ar-pager span{font-size:12px;color:#647184;margin-right:auto}
+@media(max-width:750px){.ar-choice-grid,.ar-config{grid-template-columns:1fr}.ar-charts{grid-template-columns:1fr}.ar-four{grid-template-columns:repeat(2,minmax(0,1fr))}.ar-donut-layout{flex-wrap:wrap}.ar-bars{grid-template-columns:1fr}}
+@media print{@page{size:letter;margin:1in}header,.app-toolbar,#adminNav,.active-overview,.admin-topline,.breadcrumbs,#status,#loading,#menu,#editor>.toolbar,.ar-back,.ar-result-actions,.ar-detail-section .ar-search,.ar-pager,.ar-chart-card .ar-search,.admin-dev-entry{display:none!important}#app,#editor,#sectionBody{display:block!important}#editor{margin:0!important;padding:0!important;border:0!important;box-shadow:none!important}.ar-report-output{display:block!important}.ar-metric{padding:10px!important;border:1px solid #c8c8c8!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ar-metric strong{font-size:20px}.ar-charts{gap:10px}.ar-chart-card{break-inside:avoid;padding:10px;margin-bottom:10px}.ar-donut{width:120px;height:120px}.ar-donut-center{width:85px;height:85px}.ar-donut-layout{min-height:130px;gap:10px}.ar-legend-row{font-size:10px}.ar-line{max-height:170px}.ar-details .ar-detail-section{break-before:page}.ar-method{font-size:9px}body{background:white!important}}
+
+
+/* v20 reporting layout and typography */
+.ar-field input,.ar-field select{font-weight:400!important;font-family:'Nunito Sans',sans-serif!important}
+.ar-config{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+.ar-config-school,.ar-config-history{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ar-config-student{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ar-config-student .ar-field:nth-child(-n+2){grid-column:span 3}
+.ar-config-student .ar-field:nth-child(n+3){grid-column:span 2}
+.ar-choice-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.ar-overtime .ar-choice-icon{background:#faecdf;color:#a16c2e}
+.ar-report-switch{display:flex;align-items:center;gap:10px;font-weight:700;margin:5px 0 10px}
+.ar-report-switch select{padding:8px 14px;border:1px solid #cdd1dc;border-radius:9px;background:#fff;font-weight:400}
+@media(max-width:950px){.ar-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ar-config,.ar-config-school,.ar-config-history{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.ar-choice-grid,.ar-config,.ar-config-school,.ar-config-history,.ar-config-student{grid-template-columns:1fr}.ar-config-student .ar-field:nth-child(n){grid-column:auto}}
+@media print{.ar-report-switch{display:none!important}}
+
+/* v21: operational hierarchy, consistent report icons, direct report navigation */
+.ar-report-nav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;align-items:center}
+#editor .ar-report-nav button.ar-report-tab{background:#fff!important;color:#604c70!important;border:1px solid #e0d8e6!important;border-radius:9px!important;padding:9px 13px!important;font:700 12px 'Nunito Sans',sans-serif!important}
+#editor .ar-report-nav button.ar-report-tab.selected{background:#eee1f1!important;border-color:#d6b8db!important;color:#643f78!important}
+#editor .ar-report-nav button.ar-report-home{margin-left:auto;background:transparent!important;color:#75569a!important;border:0!important;font:700 12px 'Nunito Sans',sans-serif!important}
+#editor button.ar-filter-button{background:transparent!important;color:#75569a!important;border:0!important;padding:5px 0!important;font-size:12px!important}
+.ar-choice-icon svg{display:block;width:25px;height:25px}
+.ar-class-bars{grid-template-columns:1fr;gap:10px}.ar-class-bars .ar-bar-row{grid-template-columns:minmax(80px,1fr) 6fr 35px}
+.ar-student-section{border-top:1px solid #e3dfe9;padding-top:18px;margin-top:18px}.ar-student-section h4{font:700 16px Quicksand,sans-serif;margin:0 0 12px}.ar-student-toolbar{display:flex;justify-content:flex-start}.ar-student-table{font-size:12px}.ar-student-table th:nth-child(2){width:15%}.ar-student-table th:nth-child(n+2),.ar-student-table td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}.ar-inline-count{display:flex;align-items:center;gap:10px}.ar-inline-count .ar-bar-track{flex:1;min-width:30px}.ar-inline-count span{min-width:22px;text-align:right;font-variant-numeric:tabular-nums}
+#editor .ar-sort-button{background:transparent!important;border:0!important;padding:0!important;color:#554764!important;font:700 12px 'Nunito Sans',sans-serif!important;cursor:pointer}
+@media print{.ar-report-nav,.ar-filter-button,.ar-student-toolbar{display:none!important}.ar-student-section{break-before:auto}.ar-student-table{font-size:10px}}
+
+/* Teacher usage report */
+.ar-teacher-filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 8px}.ar-teacher-filters input{flex:2;min-width:190px}.ar-teacher-filters select{flex:1;min-width:145px}.ar-teacher-filters input,.ar-teacher-filters select{padding:10px;border:1px solid #cdd1dc;border-radius:9px;background:white;color:#26364c}.ar-teacher-table td:nth-child(n+3){font-variant-numeric:tabular-nums}.ar-teacher-table .ar-footnote{margin:3px 0 0;overflow-wrap:anywhere}@media print{.ar-teacher-filters{display:none!important}}
+
+.restriction-bell{border:1px solid #e1d4e9;background:#f7effa;color:#71528c;border-radius:12px;padding:7px 13px;font-size:19px;position:relative}
+#restrictionUnread{position:absolute;right:-5px;top:-6px;background:#b45183;color:white;font:800 11px Nunito Sans;padding:2px 6px;border-radius:99px}
+
+/* Privacy-first, expandable notification rows */
+.alert-toggle{display:block!important;width:100%;padding:0!important;margin:0!important;border:0!important;background:transparent!important;color:inherit!important;text-align:left!important;cursor:pointer!important;box-shadow:none!important;font:inherit!important}
+.alert-toggle:hover{background:transparent!important;transform:none!important}
+.alert-toggle:focus-visible{outline:2px solid #9375B2!important;outline-offset:5px}
+.alert-toggle .alert-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.alert-toggle .alert-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;color:#817A88;font-size:12px}
+.alert-details{padding-top:11px;margin-top:10px;border-top:1px solid #EEE8F1}
+.alert-details[hidden]{display:none!important}
+.alert-details p{white-space:pre-line;margin:0!important;font-size:13px;line-height:1.5;color:#494450;overflow-wrap:anywhere}
+.alert-dot[hidden]{display:none!important}
+
+/* Toolbar alignment: bell matches adjacent account button, glyph matches text cap height. */
+.restriction-bell{box-sizing:border-box!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-height:34px!important;flex:0 0 34px!important;border-radius:50%!important;vertical-align:middle!important;align-self:center!important;line-height:1!important}
+.restriction-bell .alert-bell-icon{width:14px!important;height:14px!important;flex:none!important;display:block!important}
+.class-appearance-extra{margin:18px 0;padding:18px;border:1px solid #e1d4e9;border-radius:14px;background:#fcf8ff}.appearance-students{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:12px 0}.appearance-student{display:flex;align-items:center;gap:9px;background:white;border:1px solid #e1d4e9;border-radius:9px;padding:8px}.appearance-student span{flex:1;font-size:13px;font-weight:700}.appearance-student input[type=checkbox]{width:19px;height:19px}.appearance-student input[type=color]{width:48px;height:36px}
+</style>
+<style>
+/* Fixed viewport feedback for administrator saves. */
+.fullwidth-queue .queue-card .queue-start,
+.active-panel .queue-card .queue-start {
+  background:var(--pass-button-color)!important;
+  color:var(--pass-button-text)!important;
+}
+.fullwidth-queue .queue-card .queue-start:hover,
+.active-panel .queue-card .queue-start:hover {filter:brightness(.92)}
+/* Shared floating feedback: gentle, readable, consistent across both dashboards. */
+.app-save-toast{position:fixed;top:max(68px,env(safe-area-inset-top));right:22px;left:auto;bottom:auto;transform:none;z-index:10000;width:max-content;max-width:min(390px,calc(100vw - 28px));min-width:230px;padding:13px 16px 13px 49px;border:1px solid #DCCDEC;border-radius:15px;background:#FFFFFF;color:#40334F;box-shadow:0 10px 32px #47365722;font:800 14px 'Nunito Sans',Arial,sans-serif;line-height:1.4;pointer-events:none;animation:passToastIn .18s ease-out}
+.app-save-toast::before{content:'✓';position:absolute;left:13px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:9px;background:#EDE5F8;color:#70509B;display:grid;place-items:center;font-size:17px}
+.app-save-toast.error{background:#FFFDFE;color:#85354E;border-color:#EBC6D2}
+.app-save-toast.error::before{content:'!';background:#FBE6ED;color:#AA3D61}
+@keyframes passToastIn{from{opacity:0;translate:0 -7px}to{opacity:1;translate:0 0}}
+@media(max-width:600px){.app-save-toast{top:auto;bottom:max(18px,env(safe-area-inset-bottom));left:14px;right:14px;max-width:none;width:auto}}
+@media(prefers-reduced-motion:reduce){.app-save-toast{animation:none}}
+@media print{.app-save-toast{display:none!important}}
+
+
+/* Neutral alert bell and independent account-level restrictions navigation */
+#adminRestrictionDrawer[hidden],#restrictionCenter[hidden]{display:none!important}
+.restriction-bell{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0!important;border:1px solid #DED9E4!important;border-radius:13px!important;background:#F9F7FA!important;color:#363444!important;font-size:0!important;position:relative;cursor:pointer}
+.restriction-bell:hover{background:#F1EDF4!important}
+.alert-bell-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#restrictionUnread:not([hidden]){position:absolute;right:5px;top:5px;width:8px;height:8px;padding:0;border-radius:50%;font-size:0;color:transparent;background:#BD6896;box-shadow:0 0 0 2px #F9F7FA}
+.pref-restrictions-link{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid #E5DBE9;border-radius:13px;background:#FCFAFD;color:#302B3A;text-align:left;cursor:pointer;font:inherit}
+.pref-restrictions-link strong,.pref-restrictions-link small{display:block}.pref-restrictions-link small{font-size:12px;color:#766D80;margin-top:3px}.pref-restrictions-link>span:last-child{font-size:24px;color:#8C78A0}
+.alert-tools,.alert-heading,.alert-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.alert-tools{font-size:12px;color:#7C7186;margin-bottom:14px}.alert-tools button,.alert-foot button{border:0;background:transparent;color:#76508E;font-weight:750;cursor:pointer;padding:4px}
+.alert-item{padding:15px 14px;margin-bottom:9px;border:1px solid #E8E2EB;border-radius:13px;background:white}
+.alert-item.alert-unread{background:#FCF9FD;border-color:#E6D8EA}
+.alert-heading strong{font-size:14px}.alert-item p{font-size:13px;line-height:1.45;color:#4B4555;margin:7px 0 10px;overflow-wrap:anywhere}
+.alert-foot{font-size:11px;color:#81798A}.alert-dot{width:7px;height:7px;border-radius:50%;background:#BD6896;flex:0 0 7px}
+.alert-empty{color:#81798A;text-align:center;padding:40px 12px}
+</style>
+<style>
+/* Notification refinement: compact drawer, subtle numeric badge, structured details. */
+.restriction-bell{width:42px!important;height:42px!important;border-radius:50%!important;border:1px solid #E6E1E8!important;background:#F8F7F9!important;color:#2E2D38!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;position:relative!important}
+.restriction-bell:hover{background:#F0ECF3!important}
+#restrictionUnread:not([hidden]){position:absolute!important;top:-5px!important;right:-7px!important;min-width:19px!important;height:19px!important;box-sizing:border-box!important;padding:0 4px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:12px!important;background:#B96B94!important;color:white!important;font:700 10px/1 'Nunito Sans',sans-serif!important;box-shadow:0 0 0 2px #fff!important}
+.restrict-drawer{width:min(440px,100vw)!important;padding:25px 24px!important}
+#adminRestrictionDrawer>section{width:min(440px,100vw)!important;padding:25px 24px!important}
+.alert-item{padding:14px 15px!important;margin-bottom:10px!important;border-radius:12px!important}
+.alert-details{padding-top:13px!important;margin-top:13px!important}
+.alert-detail-label{font-size:10px!important;letter-spacing:.085em!important;font-weight:800!important;color:#81758C!important;margin:0 0 5px!important}
+.alert-detail-value{font-size:13px!important;line-height:1.5!important;color:#383443!important;margin:0!important;overflow-wrap:anywhere}
+.alert-detail-section+.alert-detail-section{margin-top:13px!important}
+.alert-close{width:32px!important;height:32px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:0!important;border-radius:9px!important;background:#F5F2F6!important;color:#62596A!important;font-size:22px!important;font-weight:400!important;cursor:pointer!important}
+.alert-close:hover{background:#ECE6EF!important}
+</style></head><body><div style="background:#29364f;color:white;padding:9px 18px;font:700 13px Arial"><a style="color:white" href="index.html">Learning Edition · Home</a> &nbsp; | &nbsp; Fictional practice data · Foundation preview</div><header class="app-toolbar"><span class="app-brand"><span class="app-brand-dot"></span>School Pass Manager</span><div class="app-toolbar-actions"><nav class="view-switch" aria-label="Dashboard view"><a class="view-choice" href="teacher.html" target="_top">Teacher</a><span class="view-choice active" aria-current="page">Admin</span></nav><a class="personal-gear" href="teacher.html?prefs=1" target="_top" aria-label="My preferences" title="My preferences"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c0-4.3 2.4-6.5 6.5-6.5s6.5 2.2 6.5 6.5"/></svg></a></div></header><main><div id="status" class="status" role="status"></div><div id="loading">Loading administrator data…</div><div id="app" hidden><div class="admin-topline"><span class="sub" id="identity"></span><button class="secondary refreshbtn" onclick="load()">↻ Refresh</button></div>
+<section class="panel active-overview"><div class="toolbar"><h3>Currently Out</h3><span class="pill" id="outCount"></span></div><div id="activeList"></div></section><nav id="adminNav" class="admin-nav" aria-label="Administration sections" hidden>
+<button type="button" data-section="" onclick="closeEditor()" aria-label="Home" title="Administration home">⌂</button>
+<button type="button" data-section="classes" onclick="show('classes')">Classes</button>
+<button type="button" data-section="staff" onclick="show('staff')">Staff</button>
+<button type="button" data-section="restrictions" onclick="show('restrictions')">Restrictions</button>
+<button type="button" data-section="medical" onclick="show('medical')">Medical</button>
+<button type="button" data-section="reports" onclick="show('reports')">Reports</button>
+<button type="button" data-section="history" onclick="show('history')">History Search</button>
+<button type="button" data-section="settings" onclick="show('settings')">Settings</button>
+</nav><div class="cards admin-menu-grid" id="menu"><button type="button" class="card admin-menu-card admin-card-classes" onclick="show('classes')"><span class="admin-card-icon-wrap"><svg class="admin-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M3 10h18M13 14h4"/></svg></span><span class="admin-card-copy"><strong>Classes</strong><span class="sub">Rosters & class details</span></span></button><button type="button" class="card admin-menu-card admin-card-staff" onclick="show('staff')"><span class="admin-card-icon-wrap"><svg class="admin-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 6a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 5"/></svg></span><span class="admin-card-copy"><strong>Staff List</strong><span class="sub">Staff & permissions</span></span></button><button type="button" class="card admin-menu-card admin-card-restrictions" onclick="show('restrictions')"><span class="admin-card-icon-wrap"><svg class="admin-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M12 7v6M12 17h.01"/></svg></span><span class="admin-card-copy"><strong>Restricted Groups</strong><span class="sub">Student groups</span></span></button><button type="button" class="card admin-menu-card admin-card-medical" onclick="show('medical')"><span class="admin-card-icon-wrap"><svg class="admin-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M7 12h3l1.5-3 2 6 1.5-3h2"/></svg></span><span class="admin-card-copy"><strong>Medical Exemptions</strong><span class="sub">Individual allowances</span></span></button><button type="button" class="card admin-menu-card admin-card-reports" onclick="show('reports')"><span class="admin-card-icon-wrap"><svg class="admin-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20V7"/></svg></span><span class="admin-card-copy"><strong>Pass Reports</strong><span class="sub">Schoolwide reporting</span></span></button><button type="button" class="card admin-menu-card admin-card-history" onclick="show('history')"><span class="admin-card-icon-wrap"><svg class="admin-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="admin-card-copy"><strong>Pass History Search</strong><span class="sub">Find passes within a time range</span></span></button><button type="button" class="card admin-menu-card admin-card-settings" onclick="show('settings')"><span class="admin-card-icon-wrap"><svg class="admin-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></svg></span><span class="admin-card-copy"><strong>Settings</strong><span class="sub">Limits & thresholds</span></span></button></div><section id="editor" class="panel" hidden>
+<nav class="breadcrumbs" id="adminCrumbs" aria-label="Breadcrumb"></nav>
+<div class="toolbar editor-heading"><h2 id="sectionTitle"></h2></div>
+<div id="sectionBody"></div></section></div></main>
+<script src="simulation.js" data-role="admin"></script><script>
+const $=id=>document.getElementById(id);let data=null,currentSection='',currentClass='',saving=false;
+
+let appSaveToastTimer=null;
+function showAppSaveToast(message,error=false){
+ let toast=document.getElementById('appSaveToast');
+ if(!toast){toast=document.createElement('div');toast.id='appSaveToast';toast.className='app-save-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast);}
+ toast.textContent=message;toast.className='app-save-toast'+(error?' error':'');
+ toast.hidden=false;
+ clearTimeout(appSaveToastTimer);
+ appSaveToastTimer=setTimeout(()=>{toast.hidden=true},4500);
+}
+
+function status(msg,error=false){$('status').textContent=msg||'';$('status').className='status'+(error?' error':'');if(msg&&msg!=='Saving…'&&msg!=='Loading…')showAppSaveToast(msg,error)}
+function api(method,args=[],success){if(saving)return;saving=true;adminVersion++;adminLiveSignature='';status('Saving…');google.script.run.withSuccessHandler(result=>{saving=false;status('Saved successfully.');load(()=>success&&success(result))}).withFailureHandler(e=>{saving=false;status(e.message||String(e),true)})[method](...args)}
+let adminStartupWatchdog=null;
+let adminLoading=false,adminReloadQueued=false,adminLiveRefreshing=false,adminVersion=0,adminLiveSignature='';
+function load(done){
+  if(adminLoading){adminReloadQueued=true;return}
+  adminLoading=true;adminLiveSignature='';const version=++adminVersion;
+  clearTimeout(adminStartupWatchdog);
+  adminStartupWatchdog=setTimeout(()=>{if(adminLoading){$('loading').textContent='The administrator dashboard is taking longer than expected. The server is still working. Refresh this page if it does not load.';}},45000);
+  google.script.run.withSuccessHandler(result=>{
+    clearTimeout(adminStartupWatchdog);adminLoading=false;
+    data=result;$('loading').hidden=true;$('app').hidden=false;
+    $('identity').textContent=result.user.name+' · '+result.today;
+    renderActive();if(currentSection)show(currentSection);
+    if(done)done();
+    if(adminReloadQueued){adminReloadQueued=false;load()}
+  }).withFailureHandler(e=>{
+    clearTimeout(adminStartupWatchdog);adminLoading=false;$('loading').textContent='Unable to load administrator dashboard. Refresh this page to retry.';
+    status(e.message||String(e),true);
+    if(adminReloadQueued){adminReloadQueued=false;load()}
+  }).getAdminData();
+}
+function refreshAdminLive(){
+  if(!data||saving||adminLoading||adminLiveRefreshing||document.hidden)return;
+  adminLiveRefreshing=true;const version=adminVersion;
+  google.script.run.withSuccessHandler(result=>{
+    adminLiveRefreshing=false;
+    if(version!==adminVersion||saving||adminLoading)return;
+    if(result.today!==data.today){load();return}
+    if(result.unchanged){adminLiveSignature=result.signature||'';return}
+    adminLiveSignature=result.signature||'';
+    const previous=JSON.stringify((data.active||[]).map(p=>[p.name,p.className,p.started]));
+    const next=JSON.stringify((result.active||[]).map(p=>[p.name,p.className,p.started]));
+    if(previous!==next){data.active=result.active||[];renderActive()}
+  }).withFailureHandler(e=>{
+    adminLiveRefreshing=false;
+    console.warn('Admin live refresh failed:',e&&e.message?e.message:String(e));
+  }).getLivePassData(adminLiveSignature);
+}
+function el(tag,text,cls){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x}
+function confirmAction(message,onConfirm,options={}){
+ const overlay=el('div',undefined,'app-confirm-backdrop'),modal=el('div',undefined,'app-confirm-box');
+ overlay.setAttribute('role','presentation');modal.setAttribute('role','alertdialog');modal.setAttribute('aria-modal','true');
+ const heading=el('h3',options.title||'Please Confirm');heading.id='appConfirmHeading';modal.setAttribute('aria-labelledby',heading.id);
+ const description=el('p',message);description.id='appConfirmDescription';modal.setAttribute('aria-describedby',description.id);
+ const actions=el('div',undefined,'app-confirm-actions');
+ const cancel=el('button','Cancel','secondary'),proceed=el('button',options.action||'Confirm',options.danger===false?'':'danger');
+ const prior=document.activeElement;
+ function close(){document.removeEventListener('keydown',onKey,true);overlay.remove();if(prior&&prior.isConnected)prior.focus()}
+ function onKey(e){if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='Tab'){const target=e.shiftKey?proceed:cancel;if(document.activeElement===(e.shiftKey?cancel:proceed)){e.preventDefault();target.focus()}}}
+ cancel.onclick=close;proceed.onclick=()=>{close();onConfirm()};
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+ actions.append(cancel,proceed);modal.append(heading,description,actions);overlay.append(modal);document.body.append(overlay);
+ document.addEventListener('keydown',onKey,true);cancel.focus();
+}
+function renderActive(){const box=$('activeList');box.replaceChildren();$('outCount').textContent=data.active.length+' out';if(!data.active.length){box.append(el('p','No students currently out.','sub'));return}data.active.forEach(p=>{const r=el('div',undefined,'active-row'),d=el('div',undefined,'grow');d.append(el('strong',p.name),el('div','Class '+p.className+' · '+Math.floor((Date.now()-p.started)/60000)+' minutes','sub'));const b=el('button','Mark Returned');b.onclick=()=>{confirmAction('Mark '+p.name+' returned?',()=>api('adminClosePass',[p.name,p.className,false]),{title:'Mark Student Returned',action:'Mark Returned',danger:false})};const c=el('button','Correct Missed Return','action-related');c.onclick=()=>{confirmAction('Close this pass without recording an extended visit?',()=>api('adminClosePass',[p.name,p.className,true]),{title:'Correct Missed Return',action:'Close Pass',danger:false})};r.append(d,b,c);box.append(r)})}
+let adminSubpage='';
+function setAdminSubpage(label){adminSubpage=label;const title=$('sectionTitle');if(currentSection==='classes')title.textContent=label||'Manage Classes';updateAdminBreadcrumbs();}
+function updateAdminBreadcrumbs(){
+ const titles={classes:'Classes',staff:'Staff',restrictions:'Restrictions',medical:'Medical',reports:'Reports',history:'Pass History Search',settings:'Settings'};
+ const nav=$('adminNav');
+ [...nav.querySelectorAll('button')].forEach(b=>{
+  const selected=b.dataset.section===currentSection;
+  b.classList.toggle('selected',selected);
+  if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+ });
+ const crumbs=$('adminCrumbs');
+ crumbs.replaceChildren();
+ if(!currentSection)return;
+ const back=el('button','⌂');back.setAttribute('aria-label','Administration home');back.title='Administration home';back.type='button';back.onclick=closeEditor;crumbs.append(back);
+ const addSeparator=()=>crumbs.append(el('span','›','separator'));
+ addSeparator();
+ if(adminSubpage){
+  const parent=el('button',titles[currentSection]||currentSection);
+  parent.type='button';parent.onclick=()=>show(currentSection);
+  crumbs.append(parent);addSeparator();
+  crumbs.append(el('span',adminSubpage,'current'));
+ }else crumbs.append(el('span',titles[currentSection]||currentSection,'current'));
+}
+function show(which){adminSubpage='';currentSection=which;$('editor').hidden=false;$('sectionTitle').textContent=({classes:'Classes',staff:'Staff List',restrictions:'Restricted Groups',medical:'Medical Exemptions',settings:'Settings',reports:'Pass Reports',history:'Pass History Search'})[which];$('sectionTitle').hidden=(which==='reports'||which==='history');({classes:renderClasses,staff:renderStaff,restrictions:renderRestrictions,medical:renderMedical,settings:renderSettings,reports:renderReports,history:renderHistorySearch})[which]();$('menu').hidden=true;document.body.classList.add('workspace-open');$('adminNav').hidden=false;updateAdminBreadcrumbs();window.scrollTo({top:0,behavior:'instant'})}
+function closeEditor(){currentSection='';adminSubpage='';updateAdminBreadcrumbs();$('editor').hidden=true;$('menu').hidden=false;document.body.classList.remove('workspace-open');$('adminNav').hidden=true;window.scrollTo({top:0,behavior:'instant'})}
+function body(){const b=$('sectionBody');b.replaceChildren();return b}
+function field(parent,label,value='',type='text'){const wrap=el('div'),lab=el('label',label),input=document.createElement('input');input.type=type;input.value=value;wrap.append(lab,input);parent.append(wrap);return input}
+function addButton(parent,text,click,cls=''){const b=el('button',text,cls);b.type='button';b.onclick=click;parent.append(b);return b}
+let dragClassName=null;
+function renderClasses(){
+  setAdminSubpage('');
+  const b=body(),top=el('div',undefined,'toolbar');
+  top.append(el('p','Each class uses its own worksheet. Homeroom teachers are selected from the Staff List.','sub'));
+  addButton(top,'+ Add Class',()=>editClass(''));b.append(top);
+  b.append(el('p','Drag the handles to change class order. The order saves automatically and also updates the teacher dashboard and spreadsheet tabs.','sub order-note'));
+  const list=el('div');list.id='classOrderList';b.append(list);
+  (data.classDetails||[]).forEach(c=>{
+    const r=el('div',undefined,'classrow');r.dataset.className=c.name;
+    const handle=el('span','⠿','drag-handle');handle.title='Drag to reorder '+c.name;
+    handle.setAttribute('role','button');handle.setAttribute('aria-label','Drag to reorder '+c.name);
+    handle.draggable=true;
+    handle.addEventListener('dragstart',e=>{
+      dragClassName=c.name;r.classList.add('dragging');
+      e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',c.name);
+    });
+    handle.addEventListener('dragend',()=>{dragClassName=null;list.querySelectorAll('.classrow').forEach(x=>x.classList.remove('dragging','drag-over'))});
+    r.addEventListener('dragover',e=>{if(!dragClassName||dragClassName===c.name)return;e.preventDefault();e.dataTransfer.dropEffect='move';r.classList.add('drag-over')});
+    r.addEventListener('dragleave',()=>r.classList.remove('drag-over'));
+    r.addEventListener('drop',e=>{
+      e.preventDefault();r.classList.remove('drag-over');
+      const from=dragClassName;if(!from||from===c.name||saving)return;
+      const source=[...list.children].find(x=>x.dataset.className===from);
+      if(!source)return;
+      const rect=r.getBoundingClientRect();
+      list.insertBefore(source,e.clientY<rect.top+rect.height/2?r:r.nextSibling);
+      const order=[...list.children].map(x=>x.dataset.className);
+      api('adminReorderClasses',[order]);
+    });
+    const sw=el('div',c.name,'swatch'),info=el('div',undefined,'grow');
+    sw.style.background=c.color;
+    info.append(el('strong',c.name),el('div',(c.teacher||'No teacher assigned')+' · '+(data.rosters[c.name]||[]).length+' students','sub'));
+    r.append(handle,sw,info);
+    addButton(r,'Edit',()=>editClass(c.name),'secondary');list.append(r);
+  });
+}
+function editClass(name){setAdminSubpage(name?'Edit '+name:'Add Class');currentClass=name;const b=body(),d=(data.classDetails||[]).find(x=>x.name===name)||{name:'',teacher:'',email:'',color:'#B21D83',buttonColor:'#287C76'};const bar=el('div',undefined,'toolbar');addButton(bar,'← All Classes',renderClasses,'secondary');b.append(bar);const g=el('div',undefined,'grid2');b.append(g);const nameInput=field(g,'Class name (worksheet tab)',d.name);const teacherWrap=el('div');teacherWrap.append(el('label','Homeroom teacher'));const teacher=document.createElement('select');teacher.append(new Option('No teacher assigned',''));data.staff.forEach(s=>teacher.append(new Option(s.name+' ('+s.email+')',s.email)));teacher.value=d.email;teacherWrap.append(teacher);g.append(teacherWrap);const colorWrap=el('div');colorWrap.append(el('label','Class color'));const color=el('input');color.type='color';color.value=d.color;colorWrap.append(color);g.append(colorWrap);const buttonColorWrap=el('div');buttonColorWrap.append(el('label','Start Pass button color'));const buttonColor=el('input');buttonColor.type='color';buttonColor.value=d.buttonColor||d.color;buttonColorWrap.append(buttonColor);g.append(buttonColorWrap);const emailInfo=el('div','Email comes from the selected staff member.','sub');g.append(emailInfo);b.append(el('label','Student roster — one full name per line'));const roster=el('textarea');roster.value=(data.rosters[name]||[]).join('\n');roster.placeholder='First Last\nFirst Last';b.append(roster);b.append(el('p','Use the roster manager below to add, transfer, rename or remove individual students while preserving history. The bulk roster box is for initial class setup and administrative corrections.','tiny'));if(name){const manage=el('div',undefined,'actions');addButton(manage,'Manage Individual Students',()=>adminRosterManager(name),'action-related');b.append(manage)}const actions=el('div',undefined,'actions');addButton(actions,name?'Save Class':'Create Class',()=>{const names=roster.value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);api('adminSaveClass',[name,{name:nameInput.value,email:teacher.value,color:color.value,buttonColor:buttonColor.value},names])});if(name)addButton(actions,'Archive Class',()=>{confirmAction('Archive '+name+'? The worksheet will be hidden and renamed. Historical logs will be kept.',()=>api('adminArchiveClass',[name]),{title:'Archive Class',action:'Archive Class'})},'danger');b.append(actions);
+ const tabs=el('div',undefined,'workspace-tabs');tabs.setAttribute('role','tablist');bar.after(tabs);
+ const rosterLabel=roster.previousElementSibling,rosterNote=roster.nextElementSibling;
+ const detailFields=[g.children[0],g.children[1],g.children[4]].filter(Boolean);
+ const appearanceFields=[g.children[2],g.children[3]].filter(Boolean);
+ const appearancePanel=el('section',undefined,'class-appearance-extra');
+ if(name){
+  const old=d.appearance||{};
+  const heading=el('h3','Custom class colors');appearancePanel.append(heading);
+  appearancePanel.append(el('p','Saved separately from roster changes. Only this class is affected.','sub'));
+  const controls=el('div',undefined,'grid2');appearancePanel.append(controls);
+  const defaults={background:'#F5F5F8',rosterBackground:'#FFFFFF',cardColor:'#FFD0EA',cardText:'#26364C',cardBorder:'#D2D9E3',buttonColor:d.buttonColor||d.color,headerColor:d.color};
+  const labels={background:'Page background',rosterBackground:'Roster panel background',cardColor:'Default student card color',cardText:'Student card text',cardBorder:'Student card border',buttonColor:'Start Pass buttons (extra)',headerColor:'Header (extra)'};
+  const picks={};
+  Object.keys(defaults).forEach(key=>{
+   const wrap=el('div');wrap.append(el('label',labels[key]));const input=el('input');input.type='color';input.value=old[key]||defaults[key];wrap.append(input);controls.append(wrap);picks[key]=input;
+  });
+  appearancePanel.append(el('p','Choose every color yourself. The default student card color applies to all cards unless a student has an individual override. No automatic palettes.','sub'));
+  const toggleRow=el('label',undefined,'appearance-individual-toggle');toggleRow.style.cssText='display:flex;align-items:center;gap:9px;margin:16px 0;font-weight:800';
+  const allowIndividual=el('input');allowIndividual.type='checkbox';allowIndividual.checked=old.allowIndividualColors!==false;
+  toggleRow.append(allowIndividual,document.createTextNode('Allow individual colors'));appearancePanel.append(toggleRow);
+  const individualPanel=el('div');appearancePanel.append(individualPanel);
+  individualPanel.append(el('p','Pick a color for each student. When disabled, everyone uses the default card color. Existing selections are preserved.','sub'));
+  const studentsWrap=el('div',undefined,'appearance-students');individualPanel.append(studentsWrap);
+  const custom={...(old.studentColors||{})};
+  (data.rosters[name]||[]).forEach(student=>{
+   const line=el('div',undefined,'appearance-student');line.append(el('span',student));
+   const picker=el('input');picker.type='color';picker.value=custom[student]||picks.cardColor.value;
+   picker.oninput=()=>{custom[student]=picker.value};
+   line.append(picker);studentsWrap.append(line);
+  });
+  allowIndividual.onchange=()=>{individualPanel.hidden=!allowIndividual.checked};
+  individualPanel.hidden=!allowIndividual.checked;
+  const saveAppearance=el('button','Save Extra Appearance');
+  const appearanceMessage=el('div','','sub');
+  saveAppearance.onclick=()=>{
+   saveAppearance.disabled=true;appearanceMessage.textContent='Saving…';
+   const payload={cardMode:'single',allowIndividualColors:allowIndividual.checked,studentColors:custom};Object.keys(picks).forEach(k=>payload[k]=picks[k].value);
+   google.script.run.withSuccessHandler(result=>{
+    saveAppearance.disabled=false;d.appearance=result.appearance;appearanceMessage.textContent='Appearance saved. Refresh the teacher dashboard to see the changes.';
+   }).withFailureHandler(error=>{saveAppearance.disabled=false;appearanceMessage.textContent='Unable to save: '+(error.message||String(error));}).adminSaveClassAppearance(name,payload);
+  };
+  appearancePanel.append(saveAppearance,appearanceMessage);
+ }
+ b.append(appearancePanel);
+ const rosterFields=[rosterLabel,roster,rosterNote];
+ function switchTab(which){
+   [...g.children].forEach(x=>x.hidden=true);rosterFields.forEach(x=>x.hidden=true);
+   (which==='details'?detailFields:which==='appearance'?appearanceFields:rosterFields).forEach(x=>x.hidden=false);
+   g.hidden=which==='roster';appearancePanel.hidden=which!=='appearance';
+   [...tabs.children].forEach(x=>{x.classList.toggle('selected',x.dataset.tab===which);x.setAttribute('aria-selected',String(x.dataset.tab===which))});
+ }
+ [['details','Details'],['roster','Roster'],['appearance','Appearance']].forEach(([key,label])=>{const t=addButton(tabs,label,()=>switchTab(key),'secondary');t.dataset.tab=key;t.setAttribute('role','tab')});
+ switchTab('details');
+}
+function editableRows(b,headers,values,save,kind){const wrap=el('div');b.append(wrap);function draw(){wrap.replaceChildren();values.forEach((v,i)=>{const row=el('div',undefined,'rowedit'+(kind==='two'?' two':kind==='med'?' med':''));headers.forEach((h,j)=>{const x=el('input');x.placeholder=h;x.value=v[j]??'';if(h==='Role'){const s=el('select');['Teacher','Admin'].forEach(t=>s.append(new Option(t,t)));s.value=v[j]||'Teacher';s.onchange=()=>v[j]=s.value;row.append(s)}else if(h==='Unlimited'||h==='Active'){x.type='checkbox';x.checked=!!v[j];x.onchange=()=>v[j]=x.checked;row.append(x)}else{x.oninput=()=>v[j]=x.value;row.append(x)}});addButton(row,'×',()=>{values.splice(i,1);draw()},'danger');wrap.append(row)})}draw();const actions=el('div',undefined,'actions');addButton(actions,'+ Add Row',()=>{values.push(headers.map(h=>h==='Active'?true:h==='Unlimited'?false:''));draw()},'secondary');addButton(actions,'Save Changes',()=>save(values));b.append(actions)}
+function renderStaff(){
+ const b=body();b.append(el('p','Assign Teacher or Admin access to fictional staff.','sub'));
+ const wrap=el('div');b.append(wrap);
+ let entries=data.staff.map(s=>({name:s.name,email:s.email,role:s.role,developer:!!s.developer}));
+ function draw(){wrap.replaceChildren();entries.forEach((s,i)=>{
+  const r=el('div',undefined,'staff-editor-row');
+  const name=document.createElement('input');name.placeholder='Name';name.value=s.name;name.oninput=()=>s.name=name.value;
+  const email=document.createElement('input');email.type='email';email.placeholder='Email';email.value=s.email;email.oninput=()=>s.email=email.value;
+  const role=document.createElement('select');['Teacher','Admin'].forEach(x=>role.append(new Option(x,x)));role.value=s.role;role.onchange=()=>s.role=role.value;
+
+  const remove=addButton(r,'×',()=>{entries.splice(i,1);draw()},'danger');remove.title='Remove staff member';
+  r.prepend(name,email,role);wrap.append(r);
+ })}
+ draw();const actions=el('div',undefined,'actions');
+ addButton(actions,'+ Add Staff',()=>{entries.push({name:'',email:'',role:'Teacher',developer:false});draw()},'secondary');
+ addButton(actions,'Save Staff List',()=>api('adminSaveStaff',[entries]));b.append(actions);
+}
+
+function renderRestrictions(){
+ const b=body(),rosterNames=[...new Set(Object.values(data.rosters||{}).flat())].sort((a,b)=>a.localeCompare(b));
+ const valid=new Set(rosterNames),original=data.restrictions||[];
+ const grouped=new Map();
+ original.forEach(r=>{if(!grouped.has(r.group))grouped.set(r.group,[]);if(!grouped.get(r.group).includes(r.name))grouped.get(r.group).push(r.name)});
+ let groups=[...grouped].filter(([id])=>!(data.restrictionGroups||[]).some(g=>g.id===id&&!g.active)).map(([id,names])=>({id,names:[...names]}));
+ let selected=[],editingId=null,query='',pending=false;
+ b.append(el('p','Choose two or more students who should not have active passes at the same time. No group names are needed.','sub'));
+ const missing=[...new Set(original.filter(r=>!valid.has(r.name)).map(r=>r.name))];
+ if(missing.length)b.append(el('div','Roster mismatch: '+missing.join(', ')+'. Update affected groups after correcting the roster.','warning'));
+ const editor=el('div',undefined,'restriction-editor'),heading=el('h3','Create Restricted Group');
+ const chips=el('div',undefined,'restriction-chips'),search=el('input');search.placeholder='Search students by name';search.autocomplete='off';
+ const suggestions=el('div',undefined,'restriction-suggestions');
+ const duration=el('select');[['permanent','Remain indefinitely'],['7','1 week'],['14','2 weeks'],['custom','Choose end date']].forEach(([v,l])=>{const o=el('option',l);o.value=v;duration.append(o)});const expiryInput=el('input');expiryInput.type='date';expiryInput.hidden=true;duration.onchange=()=>expiryInput.hidden=duration.value!=='custom';
+ const controls=el('div',undefined,'actions');
+ const saveGroup=addButton(controls,'Add Restricted Group',()=>{
+  if(pending||saving||selected.length<2)return;
+  if(selected.some(n=>!valid.has(n))){status('A selected student is no longer on a roster.',true);return}
+  const action=editingId===null?'add':'update';
+  const id=editingId||('restriction-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9));
+  let expiry=duration.value;if(expiry==='custom')expiry=expiryInput.value;else if(expiry!=='permanent'){const d=new Date();d.setDate(d.getDate()+Number(expiry));expiry=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}mutate(action,id,[...selected],expiry);
+ });
+ const cancel=addButton(controls,'Cancel',()=>{if(pending)return;selected=[];editingId=null;query='';draw()},'secondary');
+ editor.append(heading,el('label','Students'),chips,search,suggestions,el('p','Select at least two students. A student may belong to multiple groups.','tiny'),el('label','Duration'),duration,expiryInput,controls);
+ b.append(editor);
+ const listHeading=el('h3','Restricted Groups'),list=el('div',undefined,'restriction-group-list');b.append(listHeading,list);
+ function mutate(action,id,names,expiry){
+  if(pending||saving)return;
+  pending=true;saving=true;saveGroup.textContent='Saving…';draw();
+  google.script.run.withSuccessHandler(()=>{
+   pending=false;saving=false;
+   const messages={add:'Restricted group saved.',update:'Restricted group updated.',remove:'Restricted group removed.'};
+   status(messages[action]);
+   // Re-fetch authoritative data. Do not display a locally staged group as saved.
+   selected=[];editingId=null;query='';load();
+  }).withFailureHandler(e=>{
+   pending=false;saving=false;status(e.message||String(e),true);draw();
+  }).adminMutateRestriction(action,id,names,expiry);
+ }
+ function draw(){
+  heading.textContent=editingId===null?'Create Restricted Group':'Edit Restricted Group';
+  saveGroup.textContent=pending?'Saving…':editingId===null?'Add Restricted Group':'Save Group Changes';
+  saveGroup.disabled=pending||selected.length<2;cancel.hidden=editingId===null;cancel.disabled=pending;search.disabled=pending;
+  chips.replaceChildren();selected.forEach(name=>{const chip=el('span',undefined,'restriction-chip');chip.append(document.createTextNode(name));const remove=addButton(chip,'×',()=>{if(pending)return;selected=selected.filter(n=>n!==name);draw()},'restriction-chip-remove');remove.disabled=pending;chips.append(chip)});
+  search.value=query;suggestions.replaceChildren();
+  if(query.trim()){
+   const matches=rosterNames.filter(n=>n.toLowerCase().includes(query.trim().toLowerCase())&&!selected.includes(n)).slice(0,12);
+   matches.forEach(name=>{const btn=addButton(suggestions,name,()=>{if(pending)return;selected.push(name);query='';draw();search.focus()},'restriction-suggestion');btn.disabled=pending});
+   if(!matches.length)suggestions.append(el('p','No matching students.','sub'));
+  }
+  listHeading.textContent='Restricted Groups ('+groups.length+')';list.replaceChildren();
+  if(!groups.length)list.append(el('p','No restricted groups yet.','sub'));
+  groups.forEach(g=>{
+   const card=el('div',undefined,'restriction-group-card'),top=el('div',undefined,'toolbar');
+   top.append(el('strong',g.names.length+' students'));
+   const actions=el('div',undefined,'restriction-card-actions');
+   const edit=addButton(actions,'Edit',()=>{if(pending)return;editingId=g.id;selected=[...g.names];query='';const meta=(data.restrictionGroups||[]).find(x=>x.id===g.id);duration.value=meta&&meta.expires?'custom':'permanent';expiryInput.value=meta&&meta.expires||'';expiryInput.hidden=duration.value!=='custom';draw();editor.scrollIntoView({behavior:'smooth',block:'nearest'});search.focus()},'secondary');edit.disabled=pending;
+   const remove=addButton(actions,'Remove',()=>{if(pending)return;confirmAction('Remove the restriction between '+g.names.join(', ')+'? Existing pass history will not be affected.',()=>mutate('remove',g.id,[]),{title:'Remove Restricted Group?',action:'Remove Group'})},'danger');remove.disabled=pending;
+   top.append(actions);card.append(top);const meta=(data.restrictionGroups||[]).find(x=>x.id===g.id);card.append(el('p',meta&&meta.expires?'Expires '+new Date(meta.expires+'T12:00:00').toLocaleDateString([],{month:'long',day:'numeric',year:'numeric'}):'Remain indefinitely','sub'));
+   const names=el('div',undefined,'restriction-chips');g.names.forEach(n=>{const chip=el('span',n,'restriction-chip');if(!valid.has(n))chip.classList.add('restriction-missing');names.append(chip)});card.append(names);list.append(card);
+  });
+ }
+ search.oninput=()=>{query=search.value;draw();search.focus()};
+ draw();
+}
+function renderMedical(){
+  const b=body(), top=el('div',undefined,'toolbar');
+  const intro=el('div');intro.append(el('p','Manage additional bathroom and water pass accommodations for individual students.','sub'));
+  top.append(intro);addButton(top,'+ Add Exemption',()=>openMedicalEditor());b.append(top);
+  const valid=new Set(Object.values(data.rosters||{}).flat());
+  const exemptions=(data.medical||[]).filter(m=>m.active!==false);
+  if(!exemptions.length){b.append(el('div','No medical exemptions have been added.','med-empty'));return}
+  const list=el('div',undefined,'med-list');b.append(list);
+  exemptions.slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{
+    const r=el('div',undefined,'med-item'),info=el('div',undefined,'grow');
+    info.append(el('strong',m.name));
+    const details=[];
+    if(m.unlimited)details.push('Unlimited daily passes');
+    if(String(m.threshold||'').trim())details.push('Extended visit threshold: '+m.threshold+' minutes');
+    info.append(el('div',details.join(' · ')||'No accommodations selected','sub'));
+    if(!valid.has(m.name))info.append(el('div','Not found on an active roster','warning'));
+    r.append(info);
+    addButton(r,'Edit',()=>openMedicalEditor(m),'secondary');
+    addButton(r,'Remove',()=>confirmMedicalRemoval(m),'danger');
+    list.append(r);
+  });
+}
+function confirmMedicalRemoval(exemption){
+  if(saving)return;
+  const overlay=el('div',undefined,'med-overlay');
+  const modal=el('div',undefined,'med-modal med-confirm-modal');
+  modal.setAttribute('role','alertdialog');
+  modal.setAttribute('aria-modal','true');
+  modal.setAttribute('aria-labelledby','medRemoveTitle');
+  modal.setAttribute('aria-describedby','medRemoveDescription');
+  overlay.append(modal);document.body.append(overlay);
+  const title=el('h3','Remove Medical Exemption?');title.id='medRemoveTitle';modal.append(title);
+  const description=el('p',
+    'You are about to remove the medical exemption for '+exemption.name+'.',
+    'med-remove-description');
+  description.id='medRemoveDescription';modal.append(description);
+  modal.append(el('p',
+    'Their unlimited-pass and/or extended-time accommodations will no longer apply in the pass system. This will not delete their pass history.',
+    'sub'));
+  const message=el('div',undefined,'status error');message.hidden=true;modal.append(message);
+  const actions=el('div',undefined,'actions');
+  const cancel=addButton(actions,'Keep Exemption',close,'secondary');
+  const remove=addButton(actions,'Remove Exemption',()=>{
+    if(saving)return;
+    saving=true;adminVersion++;remove.disabled=true;cancel.disabled=true;
+    message.hidden=true;
+    status('Removing medical exemption…');
+    google.script.run
+      .withSuccessHandler(result=>{
+        saving=false;
+        if(!result||!result.ok){
+          remove.disabled=false;cancel.disabled=false;
+          message.textContent='Removal was not confirmed. Please try again.';
+          message.hidden=false;status(message.textContent,true);return;
+        }
+        close();
+        status('Medical exemption removed for '+exemption.name+'.');
+        load();
+      })
+      .withFailureHandler(error=>{
+        saving=false;remove.disabled=false;cancel.disabled=false;
+        message.textContent=error&&error.message?error.message:String(error);
+        message.hidden=false;status(message.textContent,true);
+      })
+      .adminRemoveMedical(exemption.name);
+  },'danger');
+  modal.append(actions);
+  function close(){
+    if(saving)return;
+    overlay.remove();document.removeEventListener('keydown',onEscape);
+  }
+  function onEscape(event){if(event.key==='Escape')close()}
+  document.addEventListener('keydown',onEscape);
+  overlay.addEventListener('click',event=>{if(event.target===overlay)close()});
+  cancel.focus();
+}
+function saveMedicalEntries(entries){
+  api('adminSaveMedical',[entries.map(m=>({
+    name:m.name,unlimited:!!m.unlimited,
+    threshold:m.threshold==null?'':String(m.threshold).trim(),active:true
+  }))]);
+}
+function openMedicalEditor(existing){
+  const overlay=el('div',undefined,'med-overlay'),modal=el('div',undefined,'med-modal');
+  overlay.append(modal);document.body.append(overlay);
+  modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+  modal.setAttribute('aria-label',existing?'Edit medical exemption':'Add medical exemption');
+  const header=el('div',undefined,'toolbar');header.append(el('h3',existing?'Edit Medical Exemption':'Add Medical Exemption'));
+  addButton(header,'×',close,'secondary');modal.append(header);
+  modal.append(el('p','Choose a student and the accommodations they need.','sub'));
+  const roster=Object.entries(data.rosters||{}).flatMap(([cls,names])=>names.map(name=>({name,cls})));
+  let selected=existing?roster.find(x=>x.name===existing.name)||null:null;
+  const searchWrap=el('div',undefined,'med-search-wrap');modal.append(searchWrap);
+  const label=el('label','Student');searchWrap.append(label);
+  const search=el('input');search.type='search';search.placeholder='Start typing a student’s name…';
+  search.autocomplete='off';search.value=existing?existing.name:'';searchWrap.append(search);
+  const selectedNote=el('div',selected?'Selected: '+selected.name+' ('+selected.cls+')':'Select a student from the suggestions.','med-selected');searchWrap.append(selectedNote);
+  const results=el('div',undefined,'med-search-results');results.hidden=true;searchWrap.append(results);
+  function suggestions(){
+    const q=search.value.trim().toLowerCase();results.replaceChildren();
+    if(!q){results.hidden=true;return}
+    const matches=roster.filter(x=>x.name.toLowerCase().includes(q)).slice(0,12);
+    if(!matches.length){results.append(el('div','No matching students on active rosters.','sub'));results.firstChild.style.padding='12px'}
+    matches.forEach(x=>addButton(results,x.name+' · '+x.cls,()=>{
+      selected=x;search.value=x.name;selectedNote.textContent='Selected: '+x.name+' ('+x.cls+')';results.hidden=true;
+    }));
+    results.hidden=false;
+  }
+  search.oninput=()=>{selected=null;selectedNote.textContent='Select a student from the suggestions.';suggestions()};
+  search.onfocus=()=>{if(!selected)suggestions()};
+  const unlimitedLabel=el('label',undefined,'med-option');
+  const unlimited=el('input');unlimited.type='checkbox';unlimited.checked=!!(existing&&existing.unlimited);
+  const unlimitedCopy=el('span');unlimitedCopy.append(el('strong','Unlimited daily passes'),el('span','Student may use additional passes without reaching the daily allowance.','sub'));
+  unlimitedLabel.append(unlimited,unlimitedCopy);modal.append(unlimitedLabel);
+  const timeLabel=el('label',undefined,'med-option');
+  const custom=el('input');custom.type='checkbox';custom.checked=!!(existing&&String(existing.threshold||'').trim());
+  const timeCopy=el('span');timeCopy.append(el('strong','Custom time allowance'),el('span','Set a different threshold before a visit is flagged as extended.','sub'));
+  timeLabel.append(custom,timeCopy);modal.append(timeLabel);
+  const timeWrap=el('div',undefined,'med-time');
+  const minuteLabel=el('label','Extended visit threshold (minutes)');
+  const minutes=el('input');minutes.type='number';minutes.min='1';minutes.max='180';minutes.step='1';
+  minutes.placeholder='Minutes';minutes.value=existing?String(existing.threshold||''):'';
+  timeWrap.append(minuteLabel,minutes);modal.append(timeWrap);
+  function toggleTime(){timeWrap.hidden=!custom.checked}
+  custom.onchange=toggleTime;toggleTime();
+  const message=el('div',undefined,'status');message.hidden=true;modal.append(message);
+  const actions=el('div',undefined,'actions');addButton(actions,'Cancel',close,'secondary');
+  const save=addButton(actions,existing?'Save Changes':'Save Exemption',()=>{
+    message.hidden=true;
+    if(!selected){message.textContent='Choose a student from the roster search results.';message.className='status error';message.hidden=false;return}
+    if(!unlimited.checked&&!custom.checked){message.textContent='Select at least one accommodation.';message.className='status error';message.hidden=false;return}
+    const threshold=custom.checked?Number(minutes.value):'';
+    if(custom.checked&&(!Number.isInteger(threshold)||threshold<1||threshold>180)){
+      message.textContent='Enter a whole number of minutes between 1 and 180.';message.className='status error';message.hidden=false;return;
+    }
+    const entries=(data.medical||[]).filter(m=>m.active!==false&&(!existing||m.name!==existing.name));
+    if(entries.some(m=>m.name===selected.name)){
+      message.textContent='This student already has an exemption. Edit the existing entry instead.';message.className='status error';message.hidden=false;return;
+    }
+    entries.push({name:selected.name,unlimited:unlimited.checked,threshold,active:true});
+    close();saveMedicalEntries(entries);
+  });
+  modal.append(actions);
+  function close(){overlay.remove();document.removeEventListener('keydown',onEscape)}
+  function onEscape(e){if(e.key==='Escape')close()}
+  document.addEventListener('keydown',onEscape);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+  search.focus();
+}
+
+function renderSchoolDestinationsSettings(parent){
+ const section=el('section');section.style.marginTop='30px';section.style.paddingTop='20px';section.style.borderTop='1px solid var(--line)';
+ section.append(el('h3','School Pass Destinations'),el('p','These options appear when teachers use the School Pass dropdown. Add, rename, remove, or reorder them. Previous pass history keeps its original destination names.','sub'));
+ const list=el('div');section.append(list);
+ let destinations=(data.settings.schoolDestinations||['Office','Other Classroom','Other']).slice();
+ function redraw(){
+  list.replaceChildren();
+  destinations.forEach((name,i)=>{
+   const row=el('div',undefined,'school-destination-row');
+   const input=el('input');input.value=name;input.setAttribute('aria-label','Destination '+(i+1));
+   input.oninput=()=>{destinations[i]=input.value};
+   const up=addButton(row,'↑',()=>{if(i>0){[destinations[i-1],destinations[i]]=[destinations[i],destinations[i-1]];redraw()}},'secondary');up.disabled=i===0;up.title='Move up';
+   const down=addButton(row,'↓',()=>{if(i<destinations.length-1){[destinations[i+1],destinations[i]]=[destinations[i],destinations[i+1]];redraw()}},'secondary');down.disabled=i===destinations.length-1;down.title='Move down';
+   const remove=addButton(row,'×',()=>{destinations.splice(i,1);redraw()},'danger');remove.disabled=destinations.length===1;remove.title='Remove destination';
+   row.prepend(input);list.append(row);
+  });
+ }
+ redraw();
+ const addRow=el('div',undefined,'school-destination-add');const newName=el('input');newName.placeholder='New destination';newName.setAttribute('aria-label','New School Pass destination');addRow.append(newName);
+ function addDestination(){const v=newName.value.trim();if(!v)return;if(destinations.some(x=>x.trim().toLowerCase()===v.toLowerCase())){status('That destination already exists.',true);return}destinations.push(v);newName.value='';redraw();newName.focus()}
+ addButton(addRow,'+ Add',addDestination,'secondary');newName.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addDestination()}});section.append(addRow);
+ const actions=el('div',undefined,'actions');addButton(actions,'Save School Pass Destinations',()=>{
+  const names=destinations.map(v=>v.trim());
+  if(!names.length||names.some(v=>!v||v.length>70)||new Set(names.map(v=>v.toLowerCase())).size!==names.length){status('Enter 1–30 unique destinations, each 1–70 characters.',true);return}
+  api('adminSaveSchoolDestinations',[names]);
+ });section.append(actions);parent.append(section);
+}
+
+function renderSettings(){const b=body(),tabs=el('div',undefined,'workspace-tabs'),rules=el('div'),destinations=el('div');b.append(tabs,rules,destinations);const g=el('div',undefined,'grid2');rules.append(g);const limit=field(g,'Daily pass limit',data.settings.limit,'number'),threshold=field(g,'Extended visit threshold (minutes)',data.settings.threshold,'number');const warningWrap=el('div');warningWrap.append(el('label','One student out per class'));const warning=el('select');['Warning','Off'].forEach(v=>warning.append(new Option(v,v)));warning.value=data.settings.warning==='off'?'Off':'Warning';warningWrap.append(warning);g.append(warningWrap);const extraWrap=el('div');extraWrap.append(el('label','Allow additional passes'));const extra=el('input');extra.type='checkbox';extra.checked=data.settings.additional;extraWrap.append(extra);g.append(extraWrap);const a=el('div',undefined,'actions');addButton(a,'Save Settings',()=>api('adminSaveSettings',[{limit:Number(limit.value),threshold:Number(threshold.value),warning:warning.value,additional:extra.checked}]));rules.append(a);renderSchoolDestinationsSettings(destinations);function activate(which){rules.hidden=which!=='rules';destinations.hidden=which!=='destinations';[...tabs.children].forEach(t=>{t.classList.toggle('selected',t.dataset.tab===which);t.setAttribute('aria-selected',String(t.dataset.tab===which))})} [['rules','Pass Rules'],['destinations','School Pass Destinations']].forEach(([id,label])=>{const t=addButton(tabs,label,()=>activate(id),'secondary');t.dataset.tab=id;t.setAttribute('role','tab')});activate('rules')}
+function renderReports(){const b=body();google.script.run.withSuccessHandler(a=>reportMount(b,a)).withFailureHandler(e=>status(e.message||String(e),true)).getReportAccess()}
+
+function reportText(parent,tag,value,cls){const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;parent.append(e);return e}
+function reportButton(parent,label,fn){const b=reportText(parent,'button',label);b.type='button';b.onclick=fn;return b}
+function reportMinutes(n){n=Number(n)||0;return n>=60?Math.floor(n/60)+'h '+Math.round(n%60)+'m':Math.round(n*10)/10+'m'}
+function reportDateLocal(date){const d=new Date(date+'T12:00:00');return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
+function reportRangeStart(today,kind){const d=new Date(today+'T12:00:00');if(kind==='week'){const dow=(d.getDay()+6)%7;d.setDate(d.getDate()-dow)}else if(kind==='month')d.setDate(1);else if(kind==='year')d.setMonth(7,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function reportIcon(kind){const paths={school:'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h1m4 0h1M9 14h1m4 0h1M10 21v-4h4v4"/>',class:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 6a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 5"/>',student:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',overtime:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>'};return '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[kind]||paths.school)+'</svg>'}
+function reportMount(root,access){
+ root.replaceChildren();
+ if(!access.admin){reportText(root,'p','Administrator access is required.');return}
+ const state={type:'',start:'',end:'',cls:'all',student:'',details:false,data:null};
+ const classes=access.classes||[];
+ function screen(title,subtitle){root.replaceChildren();const h=reportText(root,'h3',title,'ar-title');if(subtitle)reportText(root,'p',subtitle,'ar-subtitle');return root}
+ function reportNav(){const nav=reportText(root,'nav','','ar-report-nav');nav.setAttribute('aria-label','Report types');[['school','School Overview'],['class','Class Report'],['student','Student Report'],['overtime','Overtime Visits'],['teacher','Teacher Usage']].forEach(([id,label])=>{const b=reportButton(nav,label,()=>{if(state.type===id)return;state.type=id;state.data=null;state.details=false;configure()});b.className='ar-report-tab'+(state.type===id?' selected':'');b.setAttribute('aria-current',state.type===id?'page':'false')});const home=reportButton(nav,'All reports',choose);home.className='ar-report-home'}
+ function back(label,fn){const b=reportButton(root,'← '+label,fn);b.className='ar-back'}
+ function choose(){document.body.classList.remove('ar-print-ready');state.type='';state.data=null;screen('Pass Reports','Choose the report you want to view.');const grid=reportText(root,'div','','ar-choice-grid');[['school','School Overview','Activity across the entire school','school'],['class','Class Report','A selected class and its students','class'],['student','Student Report','Individual passes and trends','student'],['overtime','Overtime Visits','Visits exceeding the school threshold','overtime'],['teacher','Teacher Usage','Staff adoption and pass issuance','class']].forEach(([id,title,desc,icon])=>{const b=reportButton(grid,'',()=>{state.type=id;configure()});b.className='ar-choice ar-'+id;const ico=reportText(b,'span','','ar-choice-icon');ico.innerHTML=reportIcon(icon);reportText(b,'strong',title);reportText(b,'small',desc)})}
+ function configure(){document.body.classList.remove('ar-print-ready');screen(({school:'School Overview',class:'Class Report',student:'Student Report',overtime:'Overtime Visits',teacher:'Teacher Usage'})[state.type],'Select the reporting period'+(state.type==='school'||state.type==='overtime'||state.type==='teacher'?'.': ' and '+(state.type==='class'?'class.':'student.')));reportNav();const form=reportText(root,'div','','ar-config ar-config-'+state.type);function fld(label,kind){const w=reportText(form,'label',label,'ar-field');const inp=document.createElement(kind);w.append(inp);return inp}
+ const period=fld('Reporting period','select');[['week','This week'],['month','This month'],['year','School year'],['custom','Custom range']].forEach(([v,t])=>period.append(new Option(t,v)));
+ let cls=null,student=null;
+ if(state.type==='class'||state.type==='student'||state.type==='overtime'){cls=fld('Class','select');if(state.type==='student'||state.type==='overtime')cls.append(new Option('All classes','all'));classes.forEach(c=>cls.append(new Option(c,c)));cls.value=state.cls; if(!cls.value)cls.selectedIndex=0;cls.onchange=()=>{state.cls=cls.value;if(student)populateStudents()}}
+ if(state.type==='student'){student=fld('Student','select');function populateStudents(){student.replaceChildren();const rosters=data.rosters||{};const selected=cls.value==='all'?classes:[cls.value];selected.forEach(c=>(rosters[c]||[]).forEach(n=>student.append(new Option(n+' · '+c,n))));student.value=state.student;if(!student.value)student.selectedIndex=0}populateStudents();student.onchange=()=>state.student=student.value}
+ const from=fld('From','input');from.type='date';const through=fld('Through','input');through.type='date';
+ function dates(){if(period.value!=='custom'){from.value=reportRangeStart(access.today,period.value);through.value=access.today}}period.onchange=dates;dates();
+ const actions=reportText(root,'div','','ar-actions');const view=reportButton(actions,'View Report',()=>{if(!from.value||!through.value||from.value>through.value){status('Choose a valid date range.',true);return}state.start=from.value;state.end=through.value;state.cls=(state.type==='school'||state.type==='teacher')?'all':cls.value;state.student=student?student.value:'';if(state.type==='student'&&!state.student){status('Choose a student.',true);return}view.disabled=true;status('Loading report…');google.script.run.withSuccessHandler(r=>{view.disabled=false;status('');state.data=r;display()}).withFailureHandler(e=>{view.disabled=false;status(e.message||String(e),true)})[state.type==='teacher'?'getTeacherUsageReport':'getPassReports'](...(state.type==='teacher'?[state.start,state.end]:[state.start,state.end,state.cls,state.student]))});view.className='ar-primary'}
+ function minutes(n){const m=Math.round(Number(n)||0);return m>=60?Math.floor(m/60)+' hr '+(m%60?m%60+' min':''):m===0&&n>0?'<1 min':m+' min'}
+ function schoolDays(){let n=0,d=new Date(state.start+'T12:00:00'),end=new Date(state.end+'T12:00:00');while(d<=end){if(d.getDay()!==0&&d.getDay()!==6)n++;d.setDate(d.getDate()+1);if(n>3000)break}return n}
+ function averageUnit(){const span=(new Date(state.end+'T12:00:00')-new Date(state.start+'T12:00:00'))/86400000+1;return span>=14?'Weekly':'Daily'}
+ function denominator(){const days=schoolDays();return averageUnit()==='Weekly'?Math.max(days/5,1):Math.max(days,1)}
+ function metric(parent,label,value,idx){const c=reportText(parent,'div','','ar-metric ar-tone-'+idx);reportText(c,'small',label);reportText(c,'strong',String(value))}
+ function card(parent,title){const c=reportText(parent,'section','','ar-chart-card');reportText(c,'h4',title);return c}
+ function chartLine(parent,visits){const completed=visits.filter(v=>v.status==='Completed');const buckets={};let day=new Date(state.start+'T12:00:00'),end=new Date(state.end+'T12:00:00');const weekly=averageUnit()==='Weekly';while(day<=end){if(day.getDay()!==0&&day.getDay()!==6){const key=weekly?reportRangeStart(day.toISOString().slice(0,10),'week'):day.toISOString().slice(0,10);buckets[key]=0}day.setDate(day.getDate()+1)}completed.forEach(v=>{const date=v.date||new Date(v.started).toISOString().slice(0,10),key=weekly?reportRangeStart(date,'week'):date;buckets[key]=(buckets[key]||0)+Number(v.minutes||0)});let pairs=Object.entries(buckets).sort((a,b)=>a[0].localeCompare(b[0]));if(!pairs.length){reportText(parent,'p','No completed passes in this period.','ar-empty');return}const width=560,height=190,left=42,right=16,top=18,bottom=35,max=Math.max(1,...pairs.map(x=>x[1]));const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',`0 0 ${width} ${height}`);svg.classList.add('ar-line');function node(tag,attrs,text){const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(text!==undefined)n.textContent=text;svg.append(n);return n}for(let i=0;i<4;i++){const y=top+i*(height-top-bottom)/3;node('line',{x1:left,y1:y,x2:width-right,y2:y,stroke:'#e6e4eb'});node('text',{x:4,y:y+4,fill:'#637187','font-size':11},String(Math.round(max*(3-i)/3)))}const pts=pairs.map((p,i)=>{const x=left+(pairs.length===1?.5:i/(pairs.length-1))*(width-left-right),y=top+(1-p[1]/max)*(height-top-bottom);return [x,y]});node('polyline',{points:pts.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#a35495','stroke-width':3,'stroke-linejoin':'round'});pts.forEach(([x,y])=>node('circle',{cx:x,cy:y,r:3.5,fill:'#a35495'}));const tick=Math.max(1,Math.ceil(pairs.length/6));pairs.forEach((p,i)=>{if(i%tick&&i!==pairs.length-1)return;node('text',{x:pts[i][0],y:height-10,'text-anchor':'middle',fill:'#637187','font-size':11},p[0].slice(5))});parent.append(svg);reportText(parent,'p','Completed pass durations · '+(weekly?'weekly':'daily')+' totals','ar-footnote')}
+ function donut(parent,visits,countsOnly=false){const map={};visits.filter(v=>v.status==='Completed').forEach(v=>{const k=v.destination||'Bathroom / Water';map[k]=(map[k]||0)+Number(v.minutes||0)});const items=Object.entries(map).sort((a,b)=>b[1]-a[1]);if(!items.length){reportText(parent,'p','No completed passes in this period.','ar-empty');return}const total=items.reduce((s,x)=>s+x[1],0),colors=['#a35495','#287c76','#cf9a45','#547aa5','#c26781','#8271ac','#789e58'];const layout=reportText(parent,'div','','ar-donut-layout');const ring=reportText(layout,'div','','ar-donut');let angle=0;ring.style.background='conic-gradient('+items.map((x,i)=>{const a=angle;angle+=x[1]/total*100;return `${colors[i%colors.length]} ${a}% ${angle}%`}).join(',')+')';const center=reportText(ring,'div','','ar-donut-center');reportText(center,'strong',countsOnly?String(Math.round(total)):minutes(total));reportText(center,'small',countsOnly?'total passes':'total time');const legend=reportText(layout,'div','','ar-legend');items.forEach(([name,val],i)=>{const line=reportText(legend,'div','','ar-legend-row');const dot=reportText(line,'i','');dot.style.background=colors[i%colors.length];reportText(line,'span',name);reportText(line,'b',(countsOnly?String(Math.round(val)):minutes(val))+' · '+Math.round(val/total*100)+'%')})}
+ function table(parent,title,columns,rows){const section=reportText(parent,'section','','ar-detail-section');reportText(section,'h4',title);const search=reportText(section,'input');search.type='search';search.placeholder='Search records';search.className='ar-search';const wrapper=reportText(section,'div','','ar-table-wrap');const t=reportText(wrapper,'table','','ar-table');const th=t.createTHead().insertRow();columns.forEach(x=>reportText(th,'th',x));const tbody=t.createTBody(),pager=reportText(section,'div','','ar-pager');let page=0,filtered=rows;function paint(){tbody.replaceChildren();filtered.slice(page*15,page*15+15).forEach(row=>{const tr=tbody.insertRow();row.forEach(value=>reportText(tr,'td',String(value??'—')))});pager.replaceChildren();reportText(pager,'span',filtered.length?`${page*15+1}–${Math.min(filtered.length,(page+1)*15)} of ${filtered.length}`:'No matching records');const prev=reportButton(pager,'Previous',()=>{page--;paint()});prev.disabled=page===0;prev.className='secondary';const next=reportButton(pager,'Next',()=>{page++;paint()});next.disabled=(page+1)*15>=filtered.length;next.className='secondary'}search.oninput=()=>{filtered=rows.filter(r=>r.join(' ').toLowerCase().includes(search.value.toLowerCase()));page=0;paint()};paint();return section}
+ function details(parent,r){const block=reportText(parent,'div','','ar-details');const students=r.students.slice().sort((a,b)=>b.passes-a.passes);if(state.type!=='student'&&state.type!=='overtime')table(block,'Student Activity',['Student','Class','Passes','Class Time Missed','Overtime'],students.map(s=>[s.name,s.className,s.passes,minutes(s.totalMinutes),s.overLimit]));const fmt=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'—';table(block,'Pass History',['Date','Student','Class','Pass Type','Out','Returned','Duration','Status'],r.visits.map(v=>[reportDateLocal(v.date),v.name,v.className,v.destination,fmt(v.started),fmt(v.returned),v.status==='Completed'?minutes(v.minutes):'—',v.status]));}
+ function displayTeacherUsage(){
+  document.body.classList.add('ar-print-ready');
+  const r=state.data;screen('Teacher Usage',reportDateLocal(state.start)+' – '+reportDateLocal(state.end));reportNav();
+  const change=reportButton(root,'Change filters',configure);change.className='ar-filter-button';
+  const actions=reportText(root,'div','','ar-result-actions');const print=reportButton(actions,'Print / Save PDF',()=>{const old=document.title;document.title='Teacher Usage — School Pass Manager';window.print();setTimeout(()=>document.title=old,1000)});print.className='ar-primary';
+  const output=reportText(root,'div','','ar-report-output');const metrics=reportText(output,'div','','ar-metrics ar-four');
+  [['Staff Members',r.summary.staff],['Issued Passes',r.summary.passes],['Staff With Activity',r.summary.active],['No Recorded Activity',r.summary.inactive]].forEach(([k,v],i)=>metric(metrics,k,v,i));
+  const filters=reportText(output,'div','','ar-teacher-filters');
+  const search=reportText(filters,'input');search.type='search';search.placeholder='Find staff member';search.setAttribute('aria-label','Find staff member');
+  const select=reportText(filters,'select');[['all','All staff'],['active','With activity'],['none','No recorded activity']].forEach(([v,l])=>select.append(new Option(l,v)));
+  const sort=reportText(filters,'select');[['passes','Most passes'],['fewest','Fewest passes'],['days','Most active days'],['recent','Most recent activity'],['name','Name']].forEach(([v,l])=>sort.append(new Option(l,v)));
+  const wrap=reportText(output,'div','','ar-table-wrap');const table=reportText(wrap,'table','','ar-table ar-teacher-table');
+  const header=table.createTHead().insertRow();['Staff member','Role','Passes issued','Active days','Most recent pass','Activity'].forEach(h=>reportText(header,'th',h));
+  const tbody=table.createTBody();
+  function draw(){tbody.replaceChildren();const q=search.value.trim().toLowerCase();let staff=r.teachers.filter(t=>(t.name+' '+t.email).toLowerCase().includes(q)&&(select.value==='all'||(select.value==='active'?t.passes>0:t.passes===0)));
+   staff.sort((a,b)=>{switch(sort.value){case 'fewest':return a.passes-b.passes||a.name.localeCompare(b.name);case 'days':return b.days-a.days||b.passes-a.passes;case 'recent':return (b.lastIssued||'').localeCompare(a.lastIssued||'');case 'name':return a.name.localeCompare(b.name);default:return b.passes-a.passes||a.name.localeCompare(b.name)}});
+   staff.forEach(t=>{const tr=tbody.insertRow();const person=tr.insertCell();reportText(person,'strong',t.name);reportText(person,'div',t.email,'ar-footnote');[t.role,String(t.passes),String(t.days),t.lastIssued?reportDateLocal(t.lastIssued):'—',t.passes?'Recorded activity':'No recorded activity'].forEach(v=>reportText(tr,'td',v))});
+   if(!staff.length){const tr=tbody.insertRow();const cell=tr.insertCell();cell.colSpan=6;cell.textContent='No matching staff members.'}
+  }
+  search.oninput=draw;select.onchange=draw;sort.onchange=draw;draw();
+  reportText(output,'p','Activity means passes issued in the selected date range. No recorded activity does not mean a teacher never opened the app. Staff with no passes are included. Canceled passes are excluded.','ar-method');
+  if(r.historyStarted)reportText(output,'p','Recorded pass history begins '+reportDateLocal(r.historyStarted)+'. Earlier activity may not be represented.','ar-footnote');
+ }
+ function display(){if(state.type==='teacher'){displayTeacherUsage();return}document.body.classList.add("ar-print-ready");const r=state.data,title=state.type==='school'?'School Overview':state.type==='class'?'Class Report — '+state.cls:state.type==='overtime'?'Overtime Visits':'Student Report — '+state.student;screen(title,reportDateLocal(state.start)+' – '+reportDateLocal(state.end));reportNav();const filterBtn=reportButton(root,'Change filters',configure);filterBtn.className='ar-filter-button';if(state.type==='class'){const picker=reportText(root,'label','Class: ','ar-report-switch');const sel=reportText(picker,'select');classes.forEach(c=>sel.append(new Option(c,c)));sel.value=state.cls;sel.onchange=()=>{state.cls=sel.value;google.script.run.withSuccessHandler(result=>{state.data=result;display()}).withFailureHandler(e=>status(e.message||String(e),true)).getPassReports(state.start,state.end,state.cls,'')}}const actions=reportText(root,'div','','ar-result-actions');const checkLabel=reportText(actions,'label','', 'ar-detail-toggle');const check=document.createElement('input');check.type='checkbox';check.checked=state.details;checkLabel.append(check,document.createTextNode(' Include detailed pass history'));if(state.type==='overtime')checkLabel.hidden=true;const print=reportButton(actions,'Print / Save PDF',()=>{const old=document.title;document.title=title+' — School Pass Manager';window.print();setTimeout(()=>document.title=old,1000)});print.className='ar-primary';const output=reportText(root,'div','','ar-report-output');if(state.type==='overtime'){renderOvertime(output,r);return}const metrics=reportText(output,'div','','ar-metrics '+(state.type==='student'?'ar-five':'ar-four'));const passCount=r.summary.passes,time=r.summary.totalMinutes,over=r.summary.overLimit;
+ if(state.type==='student'){const unit=averageUnit(),denom=denominator();[['Total Passes',passCount],['Class Time Missed',minutes(time)],['Overtime Visits',over],['Average '+unit+' Passes',(passCount/denom).toFixed(1)],['Average '+unit+' Time Missed',minutes(time/denom)]].forEach(([k,v],i)=>metric(metrics,k,v,i))}
+ else [['Total Passes',passCount],['Class Time Missed',minutes(time)],['Students With Passes',r.students.filter(s=>s.passes>0).length],['Overtime Visits',over]].forEach(([k,v],i)=>metric(metrics,k,v,i));
+ const charts=reportText(output,'div','','ar-charts');const a=card(charts,'Class Time Missed by '+(averageUnit()==='Weekly'?'Week':'Day'));chartLine(a,r.visits);const b=card(charts,state.type==='student'?'Class Time Missed':'Passes by Type');if(state.type==='student')donut(b,r.visits);else{const map={};r.visits.forEach(v=>{const key=v.destination||'Bathroom / Water';map[key]=(map[key]||0)+1});const pseudo=Object.entries(map).map(([destination,count])=>({destination,status:'Completed',minutes:count}));donut(b,pseudo,true)}
+ if(state.type==='school'){const section=card(output,'Pass Activity by Class');const by={};classes.forEach(c=>by[c]=0);r.students.forEach(s=>{by[s.className]=(by[s.className]||0)+Number(s.passes||0)});const ordered=Object.entries(by).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true,sensitivity:'base'}));const max=Math.max(1,...ordered.map(x=>x[1]));const bars=reportText(section,'div','','ar-bars ar-class-bars');ordered.forEach(([name,n])=>{const row=reportText(bars,'div','','ar-bar-row');reportText(row,'span',name);const track=reportText(row,'div','','ar-bar-track');const fill=reportText(track,'div','','ar-bar-fill');fill.style.width=n/max*100+'%';reportText(row,'b',String(n))})}
+ if(state.type==='class'){const section=reportText(output,'section','','ar-student-section');reportText(section,'h4','Pass Activity by Student');const toolbar=reportText(section,'div','','ar-student-toolbar');const search=reportText(toolbar,'input');search.type='search';search.placeholder='Find student';search.className='ar-search';search.setAttribute('aria-label','Find student');const wrap=reportText(section,'div','','ar-table-wrap');const t=reportText(wrap,'table','','ar-table ar-student-table');const thead=t.createTHead().insertRow();const labels=[['name','Student'],['passes','Passes'],['time','Class Time Missed'],['overtime','Overtime']];let sortKey='passes',ascending=false;labels.forEach(([key,label])=>{const th=reportText(thead,'th');const btn=reportButton(th,label,()=>{if(sortKey===key)ascending=!ascending;else{sortKey=key;ascending=key==='name'}paint()});btn.className='ar-sort-button';btn.dataset.sort=key});const tbody=t.createTBody();function paint(){tbody.replaceChildren();const students=r.students.filter(s=>s.name.toLowerCase().includes(search.value.trim().toLowerCase())).slice().sort((a,b)=>{let x=sortKey==='name'?a.name:sortKey==='passes'?Number(a.passes||0):sortKey==='time'?Number(a.totalMinutes||0):Number(a.overLimit||0);let y=sortKey==='name'?b.name:sortKey==='passes'?Number(b.passes||0):sortKey==='time'?Number(b.totalMinutes||0):Number(b.overLimit||0);const result=typeof x==='string'?x.localeCompare(y):x-y;return (ascending?result:-result)||a.name.localeCompare(b.name)});students.forEach(s=>{const tr=tbody.insertRow();reportText(tr,'td',s.name);reportText(tr,'td',String(s.passes||0));reportText(tr,'td',minutes(s.totalMinutes));reportText(tr,'td',String(s.overLimit||0))});thead.querySelectorAll('button').forEach(b=>{const active=b.dataset.sort===sortKey;b.textContent=labels.find(x=>x[0]===b.dataset.sort)[1]+(active?(ascending?' ↑':' ↓'):'')})}search.oninput=paint;paint();reportText(section,'p',r.students.length+' students in this class · including students with zero passes','ar-footnote')}
+ const detailHost=reportText(output,'div','','ar-detail-host');function toggle(){state.details=check.checked;detailHost.replaceChildren();if(state.details){const fmt=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'—';table(detailHost,'Detailed Pass History',['Date','Student','Class','Pass Type','Out','Returned','Duration','Status'],r.visits.map(v=>[reportDateLocal(v.date),v.name,v.className,v.destination,fmt(v.started),fmt(v.returned),v.status==='Completed'?minutes(v.minutes):'—',v.status]))}}check.onchange=toggle;toggle();reportText(output,'p','Based on recorded pass history. Time totals use completed visits; daily and weekly averages exclude weekends but may include school holidays.','ar-method');}
+ function renderOvertime(output,r){const visits=r.visits.filter(v=>v.status==='Completed'&&Number(v.minutes)>Number(v.threshold));const students=new Set(visits.map(v=>v.studentId||v.name+'|'+v.className));const avg=visits.length?visits.reduce((n,v)=>n+Number(v.minutes),0)/visits.length:0;const longest=Math.max(0,...visits.map(v=>Number(v.minutes)));const metrics=reportText(output,'div','','ar-metrics ar-four');[['Overtime Visits',visits.length],['Students With Overtime',students.size],['Average Visit Duration',minutes(avg)],['Longest Visit',minutes(longest)]].forEach(([k,v],i)=>metric(metrics,k,v,i));const fmt=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'—';table(output,'Overtime Visit Records',['Date','Student','Class','Pass Type','Left','Returned','Duration','Over Threshold'],visits.sort((a,b)=>b.minutes-a.minutes).map(v=>[reportDateLocal(v.date),v.name,v.className,v.destination,fmt(v.started),fmt(v.returned),minutes(v.minutes),minutes(v.minutes-v.threshold)]));reportText(output,'p','Only completed visits exceeding their recorded threshold are included.','ar-method')}
+ choose();
+}
+function renderHistorySearch(){
+ const root=body();root.replaceChildren();
+ reportText(root,'h3','Pass History Search','ar-title');
+ reportText(root,'p','Find every recorded pass that overlaps a selected time range.','ar-subtitle');
+ const form=reportText(root,'div','','ar-config ar-config-history');
+ function input(label,type,value){const wrap=reportText(form,'label',label,'ar-field');const field=reportText(wrap,'input');field.type=type;field.value=value;return field}
+ const date=input('Date','date',data.today);
+ const startTime=input('Start Time','time','10:00');
+ const endTime=input('End Time','time','10:30');
+ const actions=reportText(root,'div','','ar-actions');
+ const button=reportButton(actions,'Search Pass History',search);button.className='ar-primary';
+ const output=reportText(root,'div','','ar-history-results');
+ function search(){
+  if(!date.value||!startTime.value||!endTime.value){status('Select a date, start time, and end time.',true);return}
+  if(startTime.value>=endTime.value){status('End time must be later than start time on the selected date.',true);return}
+  button.disabled=true;output.textContent='Searching…';
+  google.script.run.withSuccessHandler(r=>{
+   button.disabled=false;output.replaceChildren();
+   reportText(output,'h3',r.matches.length+' matching pass'+(r.matches.length===1?'':'es'),'ar-title');
+   reportText(output,'p',r.date+' · '+r.startTime+'–'+r.endTime,'ar-subtitle');
+   if(!r.matches.length){reportText(output,'p','No recorded passes overlap this time range.','ar-empty');return}
+   const wrap=reportText(output,'div','','ar-table-wrap');const table=reportText(wrap,'table','','ar-table');
+   const head=table.createTHead().insertRow();
+   ['Student','Class','Pass Type','Left','Returned','Duration','Status','Excuse'].forEach(h=>reportText(head,'th',h));
+   const tbody=table.createTBody();const fmt=t=>t?new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'—';
+   r.matches.forEach(v=>{const row=tbody.insertRow();[v.name,v.className,v.destination,fmt(v.started),fmt(v.returned),v.returned?Math.round((v.returned-v.started)/60000)+' min':'—',v.excused?'Excused extended visit':v.status].forEach(x=>reportText(row,'td',x));const cell=row.insertCell();if(v.category!=='School'&&['Completed','Corrected'].includes(v.status)&&v.minutes>v.threshold){const b=reportText(cell,'button',v.excused?'Edit excuse':'Excuse');b.type='button';b.onclick=()=>{const note=prompt('Brief explanation required to excuse this extended visit (leave blank to remove an existing excuse):',v.excuseNote||'');if(note===null)return;const enabled=!!note.trim();if(enabled&&note.trim().length<5){alert('Please enter at least 5 characters.');return}b.disabled=true;google.script.run.withSuccessHandler(()=>search()).withFailureHandler(e=>{b.disabled=false;alert(e.message||String(e))}).saveExtendedVisitExcuse(v.id,note,enabled)}}});
+   reportText(output,'p','Matches include passes overlapping any part of the range. Unresolved records do not prove a student remained away throughout it.','ar-method');
+  }).withFailureHandler(e=>{button.disabled=false;output.textContent=e.message||String(e)}).adminSearchPassHistory(date.value,startTime.value,endTime.value);
+ }
+}
+
+load();
+// Poll schoolwide active passes only while this browser tab is visible.
+const ADMIN_LIVE_POLL_MS=5000;
+let adminPollTimer=null;
+function startAdminLivePolling(){
+  if(document.hidden||adminPollTimer!==null)return;
+  adminPollTimer=setInterval(refreshAdminLive,ADMIN_LIVE_POLL_MS);
+}
+function stopAdminLivePolling(){
+  if(adminPollTimer!==null){clearInterval(adminPollTimer);adminPollTimer=null;}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){stopAdminLivePolling();return;}
+  refreshAdminLive(); // Update immediately on returning to this tab.
+  startAdminLivePolling();
+});
+startAdminLivePolling();
+
+function adminRosterManager(cls){setAdminSubpage(cls+' · Roster Manager');
+ const b=body(),bar=el('div',undefined,'toolbar');bar.append(el('h3',cls+' · Roster Manager'));addButton(bar,'← Edit Class',()=>editClass(cls),'secondary');b.append(bar);
+ const msg=el('p','Add, correct, transfer or remove students. Pass history is retained.','sub');b.append(msg);
+ const list=el('div');b.append(list);
+ const input=el('input');input.placeholder='Full student name';input.style.cssText='padding:11px;border:1px solid #bbc8d7;border-radius:9px;max-width:340px;width:100%';b.append(input);
+ const save=(action,payload)=>{msg.textContent='Saving…';google.script.run.withSuccessHandler(()=>{msg.textContent='Roster updated.';input.value='';load(()=>adminRosterManager(cls))}).withFailureHandler(e=>msg.textContent=e.message||String(e)).editHomeroomRoster(cls,action,payload)};
+ addButton(b,'Add Student',()=>{
+  const name=input.value.trim();if(!name)return;
+  google.script.run.withSuccessHandler(matches=>{
+   if(matches.length){const match=matches[0];confirmAction(name+' is currently assigned to '+match.className+'. Transfer this same student to '+cls+' and keep their history?',()=>save('transfer',{name:match.name,fromClass:match.className}),{title:'Confirm Student Transfer',action:'Transfer Student'});}
+   else save('add',{name});
+  }).withFailureHandler(e=>msg.textContent=e.message||String(e)).findRosterStudent(name,cls);
+ },'primary');
+ google.script.run.withSuccessHandler(result=>{
+  list.replaceChildren();result.students.forEach(s=>{
+   const row=el('div',undefined,'toolbar');row.append(el('strong',s.name));
+   addButton(row,'Edit Name',()=>{const next=prompt('Correct student name:',s.name);if(next&&next.trim()!==s.name)save('rename',{previousName:s.name,name:next.trim()})},'secondary');
+   addButton(row,'Remove',()=>confirmAction('Remove '+s.name+' from '+cls+'? Their history will be retained.',()=>save('remove',{name:s.name}),{title:'Remove Student',action:'Remove Student'}),'secondary');
+   list.append(row);
+  });
+ }).withFailureHandler(e=>msg.textContent=e.message||String(e)).getHomeroomRoster(cls);
+}
+
+
+
+</script>
+
+</body></html>
+
+
+
