@@ -71,10 +71,7 @@ const oldReports=actions.getPassReports;actions.getPassReports=(from,to,cls,stud
 actions.adminSearchPassHistory=(date,start,end)=>({date,startTime:start,endTime:end,matches:[...sampleVisits,...store.active.map(p=>({...p,status:'Active'}))].filter(v=>{const t=new Date(v.started).toTimeString().slice(0,5);return v.date===date&&(!start||t>=start)&&(!end||t<=end);})});
 const oldCancel=actions.cancelPass;actions.cancelPass=(n,c)=>{const p=store.active.find(p=>p.name===n&&p.className===c);const r=oldCancel(n,c);sampleVisits.push({...p,status:'Cancelled',minutes:0,returned:null});return r;};
 function runner(success,failure){return new Proxy({}, {get(_,prop){if(prop==='withSuccessHandler')return f=>runner(f,failure);if(prop==='withFailureHandler')return f=>runner(success,f);return (...args)=>setTimeout(()=>{try{if(!actions[prop])throw Error('Operation unavailable in learning preview: '+String(prop));const result=actions[prop](...args);recount();save();success?.(clone(result));}catch(e){if(failure)failure(e);else console.error(e);}},0)}})}
-store.notifications ||= [];
-const mutate=actions.adminMutateRestriction;
-function notifyMutation(...args){const result=mutate(...args);store.notifications.unshift({id:uid(),title:'Restricted groups updated',message:'Review current restricted groups before issuing passes.',created:now(),readBy:[]});return result;}
-actions.adminMutateRestriction=actions.teacherMutateRestriction=notifyMutation;
-window.SPM={now,advance(minutes){if(!Number.isFinite(minutes)||minutes<0||minutes>60)throw Error('Choose 0–60 minutes.');if(new Date(now()+minutes*60000).toLocaleDateString('sv-SE')!==today)throw Error('Practice clock cannot cross midnight.');offset+=minutes*60000;save();location.reload();},notifications(){return clone(store.notifications)},read(id){const n=store.notifications.find(n=>n.id===id);if(n&&!n.readBy.includes(user().email))n.readBy.push(user().email);save();}};
+delete store.notifications;
+window.SPM={now,advance(minutes){if(!Number.isFinite(minutes)||minutes<0||minutes>60)throw Error('Choose 0–60 minutes.');if(new Date(now()+minutes*60000).toLocaleDateString('sv-SE')!==today)throw Error('Practice clock cannot cross midnight.');offset+=minutes*60000;save();location.reload();}};
 window.google={script:{run:runner()}};
 })();
