@@ -29,6 +29,7 @@ const role=document.currentScript.dataset.role;
  };
 
 try {const saved=JSON.parse(localStorage.getItem(key));if(saved){store=saved.store;sampleVisits=saved.visits;}}catch(e){}
+if(!store.classOrderV10){const order=['5th','6th','7th','8A','8B'];const rank=n=>order.includes(n)?order.indexOf(n):99;store.classDetails.sort((a,b)=>rank(a.name)-rank(b.name));store.rosters=Object.fromEntries(Object.entries(store.rosters).sort(([a],[b])=>rank(a)-rank(b)));store.classOrderV10=true;}
 store.counts ||= {}; store.queues ||= {}; store.preferences ||= {}; store.restrictionGroups ||= [];
 const user=()=>role==='admin'?{name:'Demo Administrator',email:'admin@demo.example',admin:true}:{name:'Teacher 1',email:'teacher1@demo.example',admin:false};
 const sortRosters=()=>Object.values(store.rosters).forEach(r=>r.sort((a,b)=>a.localeCompare(b)));sortRosters();
