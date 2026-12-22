@@ -28,7 +28,7 @@ const role=document.currentScript.dataset.role;
  getInterfaceText:()=>({canEdit:false,labels:{}}),publishInterfaceText:()=>({ok:false})
  };
 
-try {const saved=JSON.parse(localStorage.getItem(key));if(saved){store=saved.store;sampleVisits=saved.visits;}}catch(e){}
+try {const saved=JSON.parse(localStorage.getItem(key));if(saved?.store?.curriculumVersion===13){store=saved.store;sampleVisits=saved.visits;}}catch(e){}
 if(!store.classOrderV10){const order=['5th','6th','7th','8A','8B'];const rank=n=>order.includes(n)?order.indexOf(n):99;store.classDetails.sort((a,b)=>rank(a.name)-rank(b.name));store.rosters=Object.fromEntries(Object.entries(store.rosters).sort(([a],[b])=>rank(a)-rank(b)));store.classOrderV10=true;}
 store.counts ||= {}; store.queues ||= {}; store.preferences ||= {}; store.restrictionGroups ||= [];
 const user=()=>role==='admin'?{name:'Demo Administrator',email:'admin@demo.example',admin:true}:{name:'Teacher 1',email:'teacher1@demo.example',admin:false};
@@ -45,7 +45,7 @@ store.undo ||= {};
 function remember(entry){const token=uid();store.undo[token]=entry;return token;}
 if(store.today!==today){store.today=today;store.counts={};store.queues={};store.active=[];store.undo={};}
 for(const v of sampleVisits){v.id ||= uid();v.issuer ||= 'teacher1@demo.example';v.category ||= v.destination==='Office'?'School':'Personal';}
-if(!store.seedVersion){store.seedVersion=3; if(!sampleVisits.some(v=>v.name==='Alina Chavez'&&v.minutes===3)){sampleVisits.push({id:uid(),issuer:'teacher1@demo.example',name:'Alina Chavez',className:'8A',category:'Personal',destination:'Bathroom',date:today,started:now()-7200000,returned:now()-7020000,minutes:3,threshold:10,status:'Completed'});}}
+if(!store.seedVersion){store.seedVersion=3; if(!sampleVisits.some(v=>v.name==='Alina Chavez'&&v.minutes===3)){sampleVisits.push({id:uid(),issuer:'teacher1@demo.example',name:'Alina Chavez',className:'8A',category:'Personal',destination:'Bathroom',date:today,started:now()-7200000,returned:now()-7020000,minutes:3,threshold:6,status:'Completed'});}}
 function recount(){store.counts={};for(const v of [...sampleVisits,...store.active])if(v.date===today&&v.category!=='School'&&v.status!=='Cancelled')store.counts[v.name]=(store.counts[v.name]||0)+1;}
 recount();
 for(const p of store.active){p.id ||= uid();p.issuer ||= 'teacher1@demo.example';p.date ||= today;}
