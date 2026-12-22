@@ -263,7 +263,7 @@ header.app-toolbar .personal-gear:hover{background:#E3DFE8}
 .alert-detail-section+.alert-detail-section{margin-top:13px!important}
 .alert-close{width:32px!important;height:32px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border:0!important;border-radius:9px!important;background:#F5F2F6!important;color:#62596A!important;font-size:22px!important;font-weight:400!important;cursor:pointer!important}
 .alert-close:hover{background:#ECE6EF!important}
-</style><link rel="stylesheet" href="learning.css?v=14"></head><body><div style="background:#29364f;color:white;padding:9px 18px;font:700 13px Arial"><a style="color:white" href="index.html">Learning Edition · Home</a> &nbsp; | &nbsp; Fictional practice data · Version 0.11</div><header class="app-toolbar"><span class="app-brand"><span class="app-brand-dot"></span>School Pass Manager</span><div class="app-toolbar-actions"><nav class="view-switch" aria-label="Dashboard view"><a class="view-choice" href="teacher.html" target="_top">Teacher</a><span class="view-choice active" aria-current="page">Admin</span></nav><a class="personal-gear" href="teacher.html?prefs=1" target="_top" aria-label="My preferences" title="My preferences"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c0-4.3 2.4-6.5 6.5-6.5s6.5 2.2 6.5 6.5"/></svg></a></div></header><main><div id="status" class="status" role="status"></div><div id="loading">Loading administrator data…</div><div id="app" hidden><div class="admin-topline"><span class="sub" id="identity"></span><button class="secondary refreshbtn" onclick="load()">↻ Refresh</button></div>
+</style><link rel="stylesheet" href="learning.css?v=15"></head><body><div style="background:#29364f;color:white;padding:9px 18px;font:700 13px Arial"><a style="color:white" href="index.html">Learning Edition · Home</a> &nbsp; | &nbsp; Fictional practice data · Version 0.11</div><header class="app-toolbar"><span class="app-brand"><span class="app-brand-dot"></span>School Pass Manager</span><div class="app-toolbar-actions"><nav class="view-switch" aria-label="Dashboard view"><a class="view-choice" href="teacher.html" target="_top">Teacher</a><span class="view-choice active" aria-current="page">Admin</span></nav><a class="personal-gear" href="teacher.html?prefs=1" target="_top" aria-label="My preferences" title="My preferences"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.3"/><path d="M5.5 20c0-4.3 2.4-6.5 6.5-6.5s6.5 2.2 6.5 6.5"/></svg></a></div></header><main><div id="status" class="status" role="status"></div><div id="loading">Loading administrator data…</div><div id="app" hidden><div class="admin-topline"><span class="sub" id="identity"></span><button class="secondary refreshbtn" onclick="load()">↻ Refresh</button></div>
 <section class="panel active-overview"><div class="toolbar"><h3>Currently Out</h3><span class="pill" id="outCount"></span></div><div id="activeList"></div></section><nav id="adminNav" class="admin-nav" aria-label="Administration sections" hidden>
 <button type="button" data-section="" onclick="closeEditor()" aria-label="Home" title="Administration home">⌂</button>
 <button type="button" data-section="classes" onclick="show('classes')">Classes</button>
@@ -277,7 +277,7 @@ header.app-toolbar .personal-gear:hover{background:#E3DFE8}
 <nav class="breadcrumbs" id="adminCrumbs" aria-label="Breadcrumb"></nav>
 <div class="toolbar editor-heading"><h2 id="sectionTitle"></h2></div>
 <div id="sectionBody"></div></section></div></main>
-<script src="demo-data.js?v=14"></script><script src="simulation.js?v=14" data-role="admin"></script><script>
+<script src="demo-data.js?v=15"></script><script src="simulation.js?v=15" data-role="admin"></script><script>
 const $=id=>document.getElementById(id);let data=null,currentSection='',currentClass='',saving=false;
 
 let appSaveToastTimer=null;
@@ -873,7 +873,7 @@ function adminRosterManager(cls){setAdminSubpage(cls+' · Roster Manager');
 
 </script>
 
-<script src="practice-tools.js?v=14"></script><script src="learning.js?v=14"></script></body></html>
+<script src="practice-tools.js?v=15"></script><script src="learning.js?v=15"></script></body></html>
 
 
 
